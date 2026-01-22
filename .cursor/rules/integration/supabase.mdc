@@ -1,0 +1,134 @@
+---
+description: Standards for Supabase integration in budget app
+globs: ["**/lib/supabase/**/*.ts", "**/app/api/**/*.ts"]
+priority: 25
+dependencies: ["core/budget-core.mdc"]
+---
+
+# Supabase Integration Standards
+
+## Core Principles
+
+### Client Type Selection
+- Use server client (`@/lib/supabase/server`) in Server Components and API routes
+- Use browser client (`@/lib/supabase/client`) in Client Components
+- Never mix client types
+
+### Authentication Flow
+- Always check authentication before data operations
+- Redirect unauthenticated users appropriately
+- Handle session refresh automatically
+
+### Query Optimization
+- Select only needed columns
+- Use proper indexes (defined in migrations)
+- Implement pagination for large datasets
+- Use RLS policies for security
+
+## Code Standards
+
+### Server Client Usage
+```typescript
+// Good: Server client in Server Component
+import { createClient } from '@/lib/supabase/server'
+
+export default async function Page() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  
+  if (!user) redirect('/login')
+  
+  const { data } = await supabase
+    .from('expense_entries')
+    .select('id, amount, date')
+    .eq('user_id', user.id)
+  
+  return <div>...</div>
+}
+
+// Bad: Using browser client in Server Component
+import { createClient } from '@/lib/supabase/client' // ❌ Wrong client type
+```
+
+### Browser Client Usage
+```typescript
+// Good: Browser client in Client Component
+'use client'
+import { createClient } from '@/lib/supabase/client'
+
+export function ExpenseForm() {
+  const supabase = createClient()
+  
+  const handleSubmit = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    
+    await supabase.from('expense_entries').insert({...})
+  }
+}
+
+// Bad: Server client in Client Component
+import { createClient } from '@/lib/supabase/server' // ❌ Won't work in browser
+```
+
+### Error Handling
+```typescript
+// Good: Comprehensive error handling
+const { data, error } = await supabase
+  .from('expense_entries')
+  .select('*')
+  .eq('user_id', user.id)
+
+if (error) {
+  console.error('Database error:', error)
+  toast.error(error.message || 'Failed to fetch expenses')
+  return
+}
+
+if (!data) {
+  return [] // Handle null data
+}
+
+// Bad: Ignoring errors
+const { data } = await supabase.from('expenses').select('*') // ❌ No error handling
+```
+
+### Type Safety
+```typescript
+// Good: Using generated types
+import { Database } from '@/lib/types/database'
+
+type ExpenseEntry = Database['public']['Tables']['expense_entries']['Row']
+type ExpenseInsert = Database['public']['Tables']['expense_entries']['Insert']
+
+const insertExpense = async (entry: ExpenseInsert) => {
+  const { error } = await supabase
+    .from('expense_entries')
+    .insert(entry)
+  
+  if (error) throw error
+}
+
+// Bad: Using any types
+const insertExpense = async (entry: any) => { // ❌ No type safety
+  await supabase.from('expenses').insert(entry)
+}
+```
+
+## Best Practices
+
+1. **RLS Policies**
+   - Always implement RLS policies in migrations
+   - Test policies with different user contexts
+   - Never disable RLS in production
+
+2. **Query Patterns**
+   - Use `.select()` to limit returned columns
+   - Use `.eq()`, `.gte()`, `.lte()` for filtering
+   - Use `.order()` for consistent sorting
+   - Implement pagination with `.range()`
+
+3. **Real-time (if needed)**
+   - Use channels for real-time updates
+   - Clean up subscriptions in useEffect cleanup
+   - Handle connection errors gracefully

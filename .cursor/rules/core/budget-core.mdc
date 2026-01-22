@@ -1,0 +1,165 @@
+---
+description: Core standards for budgeting web application development
+globs: ["**/*.{ts,tsx}"]
+priority: 10
+---
+
+# Budget App Core Standards
+
+## Core Principles
+
+### Financial Data Integrity
+- Always use precise decimal handling for currency amounts
+- Validate all monetary inputs before database operations
+- Use proper currency formatting for display
+- Never perform calculations on formatted currency strings
+
+### User Data Isolation
+- Always filter queries by `user_id` from authenticated user
+- Implement Row Level Security (RLS) policies in Supabase
+- Never expose other users' financial data
+- Validate user ownership before any data mutations
+
+### Period-Based Organization
+- Support weekly, biweekly, and monthly views
+- Respect user's week start day preference
+- Group entries by period for accurate reporting
+- Handle period boundaries correctly
+
+## Code Standards
+
+### Currency Handling
+```typescript
+// Good: Proper currency handling
+import { formatCurrency, parseCurrency } from '@/lib/utils/currency'
+
+const amount = parseFloat(formData.amount) // Parse from form
+const formatted = formatCurrency(amount, userCurrency) // Display
+
+// Bad: Direct string manipulation
+const amount = formData.amount // ❌ String, not number
+const formatted = `$${amount}` // ❌ No proper formatting
+```
+
+### Supabase Queries
+```typescript
+// Good: User-scoped queries with proper typing
+const { data: { user } } = await supabase.auth.getUser()
+if (!user) throw new Error('Not authenticated')
+
+const { data, error } = await supabase
+  .from('expense_entries')
+  .select('*')
+  .eq('user_id', user.id) // ✅ Always filter by user
+  .gte('date', startDate)
+  .lte('date', endDate)
+
+if (error) throw error
+
+// Bad: Missing user filter
+const { data } = await supabase
+  .from('expense_entries')
+  .select('*') // ❌ No user filter - security risk!
+```
+
+### Form Validation
+```typescript
+// Good: Client and server validation
+async function handleSubmit(formData: FormData) {
+  const amount = parseFloat(formData.get('amount') as string)
+  
+  if (isNaN(amount) || amount <= 0) {
+    toast.error('Please enter a valid amount')
+    return
+  }
+  
+  if (!categoryId) {
+    toast.error('Please select a category')
+    return
+  }
+  
+  // Server-side validation in API route
+  const response = await fetch('/api/expenses', {
+    method: 'POST',
+    body: JSON.stringify({ amount, categoryId })
+  })
+}
+
+// Bad: No validation
+async function badSubmit(formData: FormData) {
+  await supabase.from('expenses').insert(formData) // ❌ No validation
+}
+```
+
+### Period Calculations
+```typescript
+// Good: Using date utilities
+import { getWeekStart, getMonthStart, getBiweeklyPeriodsInMonth } from '@/lib/utils/date'
+
+const weekStart = getWeekStart(date, userProfile.week_start_day)
+const periods = getBiweeklyPeriodsInMonth(selectedMonth, userProfile.week_start_day)
+
+// Bad: Manual date calculations
+const weekStart = new Date(date.getFullYear(), date.getMonth(), date.getDate() - date.getDay()) // ❌ Error-prone
+```
+
+## Validation Rules
+
+```typescript
+const BudgetAppRules = {
+  // Ensure user filtering
+  requireUserFilter: {
+    pattern: /\.eq\(['"]user_id['"],\s*user\.id\)/,
+    message: "All database queries must filter by user_id"
+  },
+  
+  // Currency formatting
+  requireCurrencyFormatting: {
+    pattern: /formatCurrency|parseCurrency/,
+    message: "Use currency utility functions for monetary values"
+  },
+  
+  // Date utilities
+  requireDateUtils: {
+    pattern: /from\s+['"]@\/lib\/utils\/date['"]/,
+    message: "Use date utility functions for period calculations"
+  }
+};
+```
+
+## Best Practices
+
+1. **Data Entry**
+   - Always validate amounts are positive numbers
+   - Require category selection for expenses
+   - Support optional fields (merchant, notes, payment method)
+   - Handle period type (weekly/biweekly/monthly)
+
+2. **Data Display**
+   - Format all currency values consistently
+   - Show period context (e.g., "Week of Jan 1-7")
+   - Provide empty states for no data
+   - Use loading states during data fetches
+
+3. **Error Handling**
+   - Show user-friendly error messages
+   - Log errors for debugging
+   - Handle network failures gracefully
+   - Validate on both client and server
+
+## Security Considerations
+
+1. **Authentication**
+   - Always check user authentication before data access
+   - Use Supabase RLS policies as primary security layer
+   - Validate user ownership in API routes
+
+2. **Data Validation**
+   - Sanitize all user inputs
+   - Validate amount ranges (prevent negative or extreme values)
+   - Check category/subcategory ownership
+
+3. **Financial Data**
+   - Never log sensitive financial information
+   - Use HTTPS for all API calls
+   - Implement rate limiting on write operations

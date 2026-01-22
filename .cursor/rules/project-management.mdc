@@ -1,0 +1,101 @@
+---
+description: Standards for project management and progress tracking
+globs: ["Plan/**/*.md", "Plan/**/*.txt"]
+priority: 5
+---
+
+# Project Management Standards
+
+## Plan Folder Structure
+
+The `Plan/` folder contains project documentation and tracking:
+
+### ProjectOverview.md
+- Contains detailed overview of the project and goals
+- **Rule**: Before adding features, check if they align with the overview
+- If a feature doesn't align, discuss adjustment to overview first
+- Never delete content, only mark as complete or update
+
+### FeaturesToAdd.md
+- **Location**: `Plan/FeaturesToAdd.md` (at project root)
+- List of features that need to be added
+- **Rule**: **ALWAYS** check this file before starting any feature work
+- **Rule**: **ALWAYS** check this file before making progress notes
+- Ensure new features are listed before starting work
+- Update as features are completed
+- If a feature is requested but not in this file, add it first
+
+### progress.txt
+- Agent progress tracking, tasks, and todo lists
+- **Rule**: Always append new progress to the end of the file
+- Mark completed items clearly (use ✅ or [COMPLETE] prefix)
+- Never delete previous progress notes
+- Always append progress when completing tasks
+
+## Task Management
+
+### Task Breakdown
+- If a component, page, or task looks large, ask if it should be split into subtasks
+- Break down complex features into manageable steps
+- Track dependencies between tasks
+
+### Progress Updates
+- Update progress.txt after completing any task
+- Include relevant details: what was done, files changed, issues encountered
+- Note any blockers or questions
+- **Always document file changes**: List all files created, modified, or deleted
+- **Track changes**: Note what changed in each file and why
+
+### Feature Alignment
+- **MANDATORY**: Before implementing ANY feature, read `Plan/FeaturesToAdd.md`
+- Verify the feature is listed in FeaturesToAdd.md
+- If feature is not listed, add it to FeaturesToAdd.md first
+- Check that feature aligns with `Plan/ProjectOverview.md` goals
+- If misalignment found, discuss with user before proceeding
+
+## Workflow
+
+1. **Pre-execution**
+   - **READ** `Plan/FeaturesToAdd.md` to see feature list
+   - **READ** `Plan/ProjectOverview.md` to understand project goals
+   - Verify feature is in FeaturesToAdd.md (add if missing)
+   - Verify feature aligns with ProjectOverview.md
+   - Break down large tasks into subtasks if needed
+   - Check dependencies
+
+2. **Execution**
+   - Track progress in progress.txt
+   - Handle errors gracefully
+   - Ask for clarification when needed
+
+3. **Post-execution**
+   - Update progress.txt with completion status
+   - **Document all changes**: List files created/modified/deleted
+   - **Track change reasons**: Explain why each change was made
+   - Mark features as complete in FeaturesToAdd.md if applicable
+   - Note any issues or follow-up tasks
+
+## Change Tracking Requirements
+
+### File Change Documentation
+- **Always document file changes** in progress.txt
+- Include file paths (relative to project root)
+- Note the type of change: created, modified, or deleted
+- Explain the purpose of each change
+
+### Change Tracking Format
+When updating progress.txt, use this format:
+```
+[Date] Task: [Task Name]
+- Created: path/to/new-file.tsx
+- Modified: path/to/existing-file.ts
+  - Changed: [what changed and why]
+- Deleted: path/to/removed-file.ts
+Status: ✅ Complete / ⏳ In Progress / ❌ Blocked
+```
+
+### Git Commit Tracking (if applicable)
+- Use descriptive commit messages
+- Reference related features or issues
+- Group related changes in single commits
+- Never commit sensitive data (API keys, passwords)

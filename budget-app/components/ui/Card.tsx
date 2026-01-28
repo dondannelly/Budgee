@@ -1,32 +1,63 @@
-import React from 'react'
-import { cn } from '@/lib/utils/cn'
+'use client'
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+import React from 'react'
+import { IonCard, IonCardHeader, IonCardTitle, IonCardContent } from '@ionic/react'
+import { ClientOnly } from '@/components/ClientOnly'
+
+/**
+ * Card component with mobile-first optimizations
+ * [UPDATED - Ionic Migration]
+ * Uses Ionic IonCard with responsive padding
+ * Mobile-optimized padding and spacing
+ */
+interface CardProps extends React.ComponentProps<typeof IonCard> {
   title?: string
   description?: string
+  children?: React.ReactNode
 }
 
-export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, title, description, children, ...props }, ref) => {
+export const Card = React.forwardRef<HTMLIonCardElement, CardProps>(
+  ({ title, description, children, className = '', ...props }, ref) => {
+    // Ensure className is always a string and merge with props.className if present
+    const finalClassName = typeof className === 'string' ? className : ''
+    const propsClassName = typeof props.className === 'string' ? props.className : ''
+    const mergedClassName = [finalClassName, propsClassName].filter(Boolean).join(' ') || ''
+    
+    // Remove className from props to avoid override
+    const { className: _, ...restProps } = props
+    
     return (
-      <div
-        ref={ref}
-        className={cn('rounded-lg border border-gray-200 bg-white shadow-sm', className)}
-        {...props}
-      >
+      <ClientOnly>
+        <IonCard
+          ref={ref}
+          className={mergedClassName}
+          suppressHydrationWarning
+          {...restProps}
+        >
         {(title || description) && (
-          <div className="p-6 pb-4">
-            {title && <h3 className="text-lg font-semibold text-gray-900">{title}</h3>}
-            {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
-          </div>
+          <IonCardHeader className="p-4 pb-3 lg:p-6 lg:pb-4" suppressHydrationWarning>
+            {title && (
+              <IonCardTitle className="text-lg font-semibold text-gray-900 mb-1" suppressHydrationWarning>
+                {title}
+              </IonCardTitle>
+            )}
+            {description && (
+              <p className="text-sm text-gray-500 mt-1">
+                {description}
+              </p>
+            )}
+          </IonCardHeader>
         )}
-        <div className={cn('p-6', !title && !description && 'p-6')}>
+        <IonCardContent 
+          className="p-4 lg:p-6" 
+          suppressHydrationWarning
+        >
           {children}
-        </div>
-      </div>
+        </IonCardContent>
+      </IonCard>
+      </ClientOnly>
     )
   }
 )
 
 Card.displayName = 'Card'
-

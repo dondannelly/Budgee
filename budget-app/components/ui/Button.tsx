@@ -1,68 +1,81 @@
-import React from 'react'
-import { cn } from '@/lib/utils/cn'
+'use client'
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+import React from 'react'
+import { motion } from 'framer-motion'
+import { IonButton, IonSpinner } from '@ionic/react'
+import { buttonTap } from '@/lib/utils/animations'
+import { ClientOnly } from '@/components/ClientOnly'
+
+/**
+ * Button component with mobile-first optimizations
+ * [UPDATED - Ionic Migration]
+ * Uses Ionic IonButton with Framer Motion animations
+ * Touch-optimized with minimum 44px height
+ */
+interface ButtonProps extends React.ComponentProps<typeof IonButton> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
   size?: 'sm' | 'md' | 'lg'
   isLoading?: boolean
+  children?: React.ReactNode
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', isLoading, children, disabled, ...props }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+// Map our variants to Ionic button fill/color
+const variantMap = {
+  primary: { fill: 'solid' as const, color: 'primary' as const },
+  secondary: { fill: 'outline' as const, color: 'medium' as const },
+  outline: { fill: 'outline' as const, color: 'primary' as const },
+  ghost: { fill: 'clear' as const, color: 'primary' as const },
+  danger: { fill: 'solid' as const, color: 'danger' as const },
+} as const
+
+// Map our sizes to Ionic button sizes
+const sizeMap = {
+  sm: 'small' as const,
+  md: 'default' as const,
+  lg: 'large' as const,
+} as const
+
+export const Button = React.forwardRef<HTMLIonButtonElement, ButtonProps>(
+  ({ variant = 'primary', size = 'md', isLoading, children, disabled, className = '', ...props }, ref) => {
+    const ionicVariant = variantMap[variant]
+    const ionicSize = sizeMap[size]
     
-    const variants = {
-      primary: 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500',
-      secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300 focus-visible:ring-gray-500',
-      outline: 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus-visible:ring-gray-500',
-      ghost: 'text-gray-700 hover:bg-gray-100 focus-visible:ring-gray-500',
-      danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
-    }
-    
-    const sizes = {
-      sm: 'h-8 px-3 text-sm',
-      md: 'h-10 px-4 text-base',
-      lg: 'h-12 px-6 text-lg',
+    // Mobile-first size classes for minimum touch targets
+    const sizeClasses = {
+      sm: 'min-h-[44px]', // 44px minimum
+      md: 'min-h-[48px]', // 48px for medium
+      lg: 'min-h-[56px]', // 56px for large/primary actions
     }
 
     return (
-      <button
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
-        ref={ref}
-        disabled={disabled || isLoading}
-        {...props}
+      <motion.div
+        whileTap={disabled || isLoading ? undefined : buttonTap}
+        className="inline-block"
       >
-        {isLoading ? (
-          <>
-            <svg
-              className="mr-2 h-4 w-4 animate-spin"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-            Loading...
-          </>
-        ) : (
-          children
-        )}
-      </button>
+        <ClientOnly>
+          <IonButton
+            ref={ref}
+            fill={ionicVariant.fill}
+            color={ionicVariant.color}
+            size={ionicSize}
+            disabled={disabled || isLoading}
+            className={`${sizeClasses[size]} ${className || ''}`.trim()}
+            suppressHydrationWarning
+            {...props}
+          >
+            {isLoading ? (
+              <>
+                <IonSpinner name="crescent" />
+                <span className="ml-2">Loading...</span>
+              </>
+            ) : (
+              children
+            )}
+          </IonButton>
+        </ClientOnly>
+      </motion.div>
     )
   }
 )
 
 Button.displayName = 'Button'
-

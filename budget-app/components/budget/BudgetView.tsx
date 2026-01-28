@@ -1,0 +1,425 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { BudgetList, type BudgetEntry } from '@/components/budget/BudgetList'
+import { BudgetFilter, type FilterType } from '@/components/budget/BudgetFilter'
+import { BudgetCalendar } from '@/components/budget/BudgetCalendar'
+import { ViewSelector, type ViewType } from '@/components/shared/ViewSelector'
+import { getDateRangeForView, formatDate, formatDateForInput } from '@/lib/utils/date'
+import { formatCurrency } from '@/lib/utils/currency'
+import { IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonDatetime, IonDatetimeButton, IonModal } from '@ionic/react';
+import { ClientOnly } from '@/components/ClientOnly'
+
+import "@/app/budget.css";
+
+
+interface IncomeEntry {
+  id: string
+  date: string
+  amount: number
+  source: string
+  notes: string | null
+  period_type: 'weekly' | 'biweekly' | 'monthly'
+  jobs?: { id: string; name: string; company: string | null } | null
+}
+
+interface ExpenseEntry {
+  id: string
+  date: string
+  amount: number
+  category_id: string
+  subcategory_id: string | null
+  merchant: string | null
+  payment_method: 'cash' | 'debit' | 'credit' | null
+  notes: string | null
+  period_type: 'weekly' | 'biweekly' | 'monthly'
+  categories: { name: string; color: string } | null
+  subcategories: { name: string } | null
+}
+
+interface BudgetViewProps {
+  initialIncomeEntries: IncomeEntry[]
+  initialExpenseEntries: ExpenseEntry[]
+  initialView?: ViewType
+  initialDate?: string
+}
+
+/**
+ * Unified budget view component
+ * [UPDATED - Unified Budget - 2025-01-22]
+ * Combines income and expense entries in a single view with filtering
+ */
+export function BudgetView({ 
+  initialIncomeEntries, 
+  initialExpenseEntries,
+  initialView = 'month', 
+  initialDate 
+}: BudgetViewProps) {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const supabase = createClient()
+  
+  const [viewType, setViewType] = useState<ViewType>(initialView)
+  const [selectedDate, setSelectedDate] = useState<Date>(
+    initialDate ? new Date(initialDate) : new Date()
+  )
+  const [filterType, setFilterType] = useState<FilterType>('all')
+  const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>(initialIncomeEntries)
+  const [expenseEntries, setExpenseEntries] = useState<ExpenseEntry[]>(initialExpenseEntries)
+  const [isLoading, setIsLoading] = useState(false)
+  const [weekStartDay, setWeekStartDay] = useState(0)
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null)
+
+  useEffect(() => {
+    // Load user preferences for week start day
+    const loadUserPreferences = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profile } = await supabase
+          .from('user_profiles')
+          .select('week_start_day')
+          .eq('id', user.id)
+          .single()
+        if (profile) {
+          setWeekStartDay(profile.week_start_day)
+        }
+      }
+    }
+    loadUserPreferences()
+  }, [supabase])
+
+  useEffect(() => {
+    const loadEntries = async () => {
+      setIsLoading(true)
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
+
+        if (!user) return
+
+        const dateRange = getDateRangeForView(viewType, selectedDate, weekStartDay)
+        const startDate = dateRange.start.toISOString().split('T')[0]
+        const endDate = dateRange.end.toISOString().split('T')[0]
+
+        // Fetch both income and expense entries in parallel
+        const [incomeResult, expenseResult] = await Promise.all([
+          supabase
+            .from('income_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', startDate)
+            .lte('date', endDate)
+            .order('date', { ascending: false }),
+          supabase
+            .from('expense_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', startDate)
+            .lte('date', endDate)
+            .order('date', { ascending: false }),
+        ])
+
+        if (incomeResult.error) throw incomeResult.error
+        if (expenseResult.error) throw expenseResult.error
+
+        // Fetch jobs for income entries
+        let incomeWithJobs = incomeResult.data || []
+        if (incomeResult.data && incomeResult.data.length > 0) {
+          const jobIds = incomeResult.data
+            .map((entry: any) => entry.job_id)
+            .filter((id: string | null): id is string => id !== null)
+          
+          if (jobIds.length > 0) {
+            const { data: jobs } = await supabase
+              .from('jobs')
+              .select('id, name, company')
+              .in('id', jobIds)
+            
+            const jobsMap = new Map(jobs?.map((job) => [job.id, job]) || [])
+            incomeWithJobs = incomeResult.data.map((entry: any) => ({
+              ...entry,
+              jobs: entry.job_id ? jobsMap.get(entry.job_id) || null : null,
+            }))
+          }
+        }
+
+        // Fetch categories and subcategories for expense entries
+        const { data: categories } = await supabase
+          .from('categories')
+          .select('id, name, color')
+          .eq('user_id', user.id)
+
+        const { data: subcategories } = await supabase
+          .from('subcategories')
+          .select('id, name, category_id')
+          .eq('user_id', user.id)
+
+        const expensesWithCategories = (expenseResult.data || []).map((entry) => ({
+          ...entry,
+          categories: categories?.find((c) => c.id === entry.category_id) || null,
+          subcategories: entry.subcategory_id
+            ? subcategories?.find((s) => s.id === entry.subcategory_id) || null
+            : null,
+        }))
+
+        setIncomeEntries(incomeWithJobs)
+        setExpenseEntries(expensesWithCategories)
+      } catch (error) {
+        console.error('Error loading entries:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadEntries()
+  }, [viewType, selectedDate, weekStartDay, supabase])
+
+  const handleViewChange = (view: ViewType) => {
+    setViewType(view)
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('view', view)
+    params.set('date', selectedDate.toISOString().split('T')[0])
+    router.push(`/budget?${params.toString()}`)
+  }
+
+  const handleDateChange = (date: Date) => {
+    setSelectedDate(date)
+    // Clear selected day when navigating to different month
+    setSelectedDay(null)
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('view', viewType)
+    params.set('date', date.toISOString().split('T')[0])
+    router.push(`/budget?${params.toString()}`)
+  }
+
+  const handleDayClick = (date: Date) => {
+    setSelectedDay(date)
+  }
+
+  const getDateLabel = () => {
+    const dateRange = getDateRangeForView(viewType, selectedDate, weekStartDay)
+    switch (viewType) {
+      case 'year':
+        return selectedDate.getFullYear().toString()
+      case 'month':
+        return formatDate(selectedDate, 'MMMM yyyy')
+      case 'week':
+        return `${formatDate(dateRange.start, 'MMM d')} - ${formatDate(dateRange.end, 'MMM d, yyyy')}`
+      case 'biweekly':
+        return `${formatDate(dateRange.start, 'MMM d')} - ${formatDate(dateRange.end, 'MMM d, yyyy')}`
+    }
+  }
+
+  const navigatePeriod = (direction: 'prev' | 'next') => {
+    const newDate = new Date(selectedDate)
+    switch (viewType) {
+      case 'year':
+        newDate.setFullYear(newDate.getFullYear() + (direction === 'next' ? 1 : -1))
+        break
+      case 'month':
+        newDate.setMonth(newDate.getMonth() + (direction === 'next' ? 1 : -1))
+        break
+      case 'week':
+        newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7))
+        break
+      case 'biweekly':
+        newDate.setDate(newDate.getDate() + (direction === 'next' ? 14 : -14))
+        break
+    }
+    handleDateChange(newDate)
+  }
+
+  // Calculate totals
+  const totalIncome = incomeEntries.reduce((sum, entry) => sum + Number(entry.amount), 0)
+  const totalExpenses = expenseEntries.reduce((sum, entry) => sum + Number(entry.amount), 0)
+  const net = totalIncome - totalExpenses
+
+  // Combine and filter entries
+  const combinedEntries: BudgetEntry[] = [
+    ...incomeEntries.map((entry) => ({ ...entry, type: 'income' as const })),
+    ...expenseEntries.map((entry) => ({ ...entry, type: 'expense' as const })),
+  ]
+
+  // Filter entries by filter type and selected day
+  const filteredEntries = combinedEntries.filter((entry) => {
+    // Filter by type
+    if (filterType === 'income' && entry.type !== 'income') return false
+    if (filterType === 'expenses' && entry.type !== 'expense') return false
+    
+    // Filter by selected day if a day is selected
+    if (selectedDay) {
+      // Parse entry date - entry.date is always a string in YYYY-MM-DD or ISO format
+      let entryDateStr: string
+      if (typeof entry.date === 'string') {
+        // If already in YYYY-MM-DD format, use directly
+        if (entry.date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          entryDateStr = entry.date
+        } else {
+          // Parse ISO string and format
+          const entryDate = new Date(entry.date)
+          entryDateStr = formatDateForInput(entryDate)
+        }
+      } else {
+        entryDateStr = formatDateForInput(entry.date)
+      }
+      
+      const selectedDateStr = formatDateForInput(selectedDay)
+      
+      if (entryDateStr !== selectedDateStr) return false
+    }
+    
+    return true
+  })
+
+  const handleDelete = (id: string, type: 'income' | 'expense') => {
+    if (type === 'income') {
+      setIncomeEntries((prev) => prev.filter((entry) => entry.id !== id))
+    } else {
+      setExpenseEntries((prev) => prev.filter((entry) => entry.id !== id))
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      
+       {/* Combined totals */}
+      <ClientOnly>
+        <div className="ion-display-flex ion-flex-row ion-align-items-stretch ion-align-content-stretch ion-justify-content-between gap-2">
+          <IonCard color="success" className="ion-flex-grow-1" suppressHydrationWarning>
+            <IonCardHeader className="p-2" suppressHydrationWarning>
+              <IonCardTitle suppressHydrationWarning>Total Income</IonCardTitle>
+            </IonCardHeader>
+            <IonCardContent className="text-right" suppressHydrationWarning>{formatCurrency(totalIncome)}</IonCardContent>
+          </IonCard>
+          <IonCard color="danger" className="ion-flex-grow-1" suppressHydrationWarning>
+            <IonCardHeader className="p-2" suppressHydrationWarning>
+              <IonCardTitle suppressHydrationWarning>Total Expenses</IonCardTitle>
+            </IonCardHeader>
+            <IonCardContent className="text-right" suppressHydrationWarning>{formatCurrency(totalExpenses)}</IonCardContent>
+          </IonCard>
+          <IonCard color="light" className="ion-flex-grow-1" suppressHydrationWarning>
+            <IonCardHeader 
+              
+              suppressHydrationWarning>
+              <IonCardTitle 
+              className="text-left" 
+              style={{ 
+                color: net >= 0 ? 'text-green-600' : 'text-red-600' 
+              }}
+              suppressHydrationWarning
+            >
+              Net
+            </IonCardTitle>
+            </IonCardHeader>
+            <IonCardContent
+              className={`text-right ${net >= 0 ? 'text-green-600' : 'text-red-600'}`}
+              color={net >= 0 ? 'success' : 'danger'}
+              suppressHydrationWarning
+            >
+              {formatCurrency(net)}
+            </IonCardContent>
+          </IonCard>
+        </div>
+      </ClientOnly>
+
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <ViewSelector viewType={viewType} onViewChange={handleViewChange} />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="mt-1 text-sm text-gray-500">{getDateLabel()}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <button
+          onClick={() => navigatePeriod('prev')}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[44px]"
+        >
+          ← Previous
+        </button>
+        <input
+          type="date"
+          value={selectedDate.toISOString().split('T')[0]}
+          onChange={(e) => handleDateChange(new Date(e.target.value))}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
+        />
+        <button
+          onClick={() => navigatePeriod('next')}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[44px]"
+        >
+          Next →
+        </button>
+      </div>
+
+      
+
+      {/* Calendar view for month, list for other views */}
+      {viewType === 'month' && !isLoading && (
+        <BudgetCalendar
+          month={selectedDate}
+          entries={combinedEntries}
+          weekStartDay={weekStartDay}
+          selectedDay={selectedDay}
+          onDayClick={handleDayClick}
+        />
+      )}
+
+
+
+<div style={{ border: '1px solid red', width:'30px', height:'30px' }}>
+      <IonDatetimeButton datetime="datetime"></IonDatetimeButton>
+
+      <IonModal keepContentsMounted={true}>
+        <IonDatetime
+          id="datetime"
+          presentation="date-time"
+          value="2023-11-02T01:22:00"
+          formatOptions={{
+            date: {
+              weekday: 'short',
+              month: 'long',
+              day: '2-digit',
+            },
+            time: {
+              hour: '2-digit',
+              minute: '2-digit',
+            },
+          }}
+        ></IonDatetime>
+      </IonModal>
+    </div>
+
+
+      {/* Filter control */}
+      <BudgetFilter filterType={filterType} onFilterChange={setFilterType} />
+
+
+      {/* Unified list */}
+      {isLoading ? (
+        <div className="text-center py-12 text-gray-500">Loading...</div>
+      ) : (
+        <BudgetList 
+          entries={filteredEntries} 
+          filterType={filterType}
+          onDelete={handleDelete}
+        />
+      )}
+    </div>
+  )
+}
+
+
+

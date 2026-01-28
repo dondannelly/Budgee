@@ -1,5 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { appendFileSync } from 'fs'
+import { join } from 'path'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -34,6 +36,13 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  // #region agent log
+  try {
+    const logData = {pathname:request.nextUrl.pathname,hasUser:!!user,userId:user?.id};
+    const logEntry = JSON.stringify({location:'middleware.ts:updateSession:user-check',message:'Middleware user check',data:logData,timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'}) + '\n';
+    appendFileSync(join(process.cwd(), '.cursor', 'debug.log'), logEntry);
+  } catch {}
+  // #endregion
 
   if (
     !user &&
@@ -43,8 +52,27 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/dashboard')
   ) {
     // no user, potentially respond by redirecting the user to the login page
+    // #region agent log
+    try {
+      const logEntry = JSON.stringify({location:'middleware.ts:updateSession:redirect-to-login',message:'Middleware redirecting to login',data:{pathname:request.nextUrl.pathname,hasUser:!!user},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'}) + '\n';
+      appendFileSync(join(process.cwd(), '.cursor', 'debug.log'), logEntry);
+    } catch {}
+    // #endregion
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    return NextResponse.redirect(url)
+  }
+
+  // Check if user is authenticated and trying to access login page
+  if (user && request.nextUrl.pathname.startsWith('/login')) {
+    // #region agent log
+    try {
+      const logEntry = JSON.stringify({location:'middleware.ts:updateSession:redirect-from-login',message:'Middleware redirecting authenticated user from login',data:{pathname:request.nextUrl.pathname,hasUser:!!user},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'}) + '\n';
+      appendFileSync(join(process.cwd(), '.cursor', 'debug.log'), logEntry);
+    } catch {}
+    // #endregion
+    const url = request.nextUrl.clone()
+    url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 

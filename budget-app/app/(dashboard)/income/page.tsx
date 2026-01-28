@@ -4,9 +4,10 @@ import { IncomeView } from '@/components/income/IncomeView'
 import { AddIncomeButton } from '@/components/income/AddIncomeButton'
 import { getDateRangeForView } from '@/lib/utils/date'
 import type { ViewType } from '@/components/shared/ViewSelector'
+import { PageTransition } from '@/components/layout/PageTransition'
 
 interface IncomePageProps {
-  searchParams: { view?: string; date?: string }
+  searchParams: Promise<{ view?: string; date?: string }>
 }
 
 export default async function IncomePage({ searchParams }: IncomePageProps) {
@@ -20,8 +21,9 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
   }
 
   // Get view type and date from search params, default to current month
-  const viewType = (searchParams.view as ViewType) || 'month'
-  const selectedDate = searchParams.date ? new Date(searchParams.date) : new Date()
+  const params = await searchParams
+  const viewType = (params.view as ViewType) || 'month'
+  const selectedDate = params.date ? new Date(params.date) : new Date()
   
   // Get user's week start day preference
   const { data: profile } = await supabase
@@ -72,16 +74,18 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-end">
-        <AddIncomeButton />
+    <PageTransition>
+      <div className="space-y-6">
+        <div className="flex items-center justify-end">
+          <AddIncomeButton />
+        </div>
+        <IncomeView 
+          initialEntries={incomeEntriesWithJobs} 
+          initialView={viewType}
+          initialDate={selectedDate.toISOString().split('T')[0]}
+        />
       </div>
-      <IncomeView 
-        initialEntries={incomeEntriesWithJobs} 
-        initialView={viewType}
-        initialDate={selectedDate.toISOString().split('T')[0]}
-      />
-    </div>
+    </PageTransition>
   )
 }
 

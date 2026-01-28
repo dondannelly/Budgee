@@ -1,11 +1,333 @@
-@import "tailwindcss";
+/* Ionic CSS - Core styles (MUST come first) */
+@import "@ionic/react/css/core.css";
+/* Ionic CSS - Structure */
+@import "@ionic/react/css/structure.css";
+/* Ionic CSS - Typography */
+@import "@ionic/react/css/typography.css";
+/* Ionic CSS - Normalize */
+@import "@ionic/react/css/normalize.css";
+/* Ionic CSS - Utilities */
+@import "@ionic/react/css/padding.css";
+@import "@ionic/react/css/float-elements.css";
+@import "@ionic/react/css/text-alignment.css";
+@import "@ionic/react/css/text-transformation.css";
+@import "@ionic/react/css/flex-utils.css";
+@import "@ionic/react/css/display.css";
+
+/* Custom utility classes - replacing Tailwind */
+
+/* Flexbox utilities */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-1 { flex: 1 1 0%; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.items-end { align-items: flex-end; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-around { justify-content: space-around; }
+.justify-start { justify-content: flex-start; }
+.justify-end { justify-content: flex-end; }
+
+/* Grid utilities */
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+/* Spacing utilities */
+.space-y-4 > * + * { margin-top: 1rem; }
+.space-y-6 > * + * { margin-top: 1.5rem; }
+.space-y-8 > * + * { margin-top: 2rem; }
+.space-x-2 > * + * { margin-left: 0.5rem; }
+.space-x-4 > * + * { margin-left: 1rem; }
+
+/* Padding utilities */
+.p-0 { padding: 0rem; }
+.p-2 { padding: 0.5rem; }
+.p-4 { padding: 1rem; }
+.p-6 { padding: 1.5rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+.py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+.py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+.pt-4 { padding-top: 1rem; }
+.pt-6 { padding-top: 1.5rem; }
+.pt-8 { padding-top: 2rem; }
+.pb-3 { padding-bottom: 0.75rem; }
+.pb-4 { padding-bottom: 1rem; }
+.pb-6 { padding-bottom: 1.5rem; }
+.pb-20 { padding-bottom: 5rem; }
+.pl-4 { padding-left: 1rem; }
+.pr-4 { padding-right: 1rem; }
+
+/* Margin utilities */
+.m-0 { margin: 0; }
+.m-4 { margin: 1rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-4 { margin-bottom: 1rem; }
+.ml-2 { margin-left: 0.5rem; }
+.ml-4 { margin-left: 1rem; }
+.mr-2 { margin-right: 0.5rem; }
+.mr-4 { margin-right: 1rem; }
+
+/* Width utilities */
+.w-full { width: 100%; }
+.w-screen { width: 100vw; }
+.min-w-0 { min-width: 0; }
+.min-w-\[44px\] { min-width: 44px; }
+.max-w-md { max-width: 28rem; }
+.max-w-lg { max-width: 32rem; }
+
+/* Height utilities */
+.h-4 { height: 1rem; }
+.h-8 { height: 2rem; }
+.h-12 { height: 3rem; }
+.h-16 { height: 4rem; }
+.h-screen { height: 100vh; }
+.min-h-\[44px\] { min-height: 44px; }
+.min-h-\[48px\] { min-height: 48px; }
+.min-h-\[56px\] { min-height: 56px; }
+.min-h-screen { min-height: 100vh; }
+
+/* Text utilities */
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 900; }
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+/* Color utilities */
+.text-gray-500 { color: #6b7280; }
+.text-gray-600 { color: #4b5563; }
+.text-gray-700 { color: #374151; }
+.text-gray-900 { color: #111827; }
+.text-green-600 { color: #16a34a; }
+.text-red-500 { color: #ef4444; }
+.text-red-600 { color: #dc2626; }
+.text-blue-600 { color: #2563eb; }
+.text-white { color: #ffffff; }
+.text-black { color: #000000; }
+
+/* Background utilities */
+.bg-white { background-color: #ffffff; }
+.bg-gray-50 { background-color: #f9fafb; }
+.bg-gray-100 { background-color: #f3f4f6; }
+.bg-gray-200 { background-color: #e5e7eb; }
+.bg-primary { background-color: var(--ion-color-primary);}
+
+/* Border utilities */
+.border { border-width: 1px; }
+.border-t { border-top-width: 1px; }
+.border-b { border-bottom-width: 1px; }
+.border-gray-200 { border-color: #e5e7eb; }
+.border-gray-300 { border-color: #27487a; }
+.rounded { border-radius: 0.25rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-md { border-radius: 0.375rem; }
+
+/* Display utilities */
+.hidden { display: none; }
+.inline-block { display: inline-block; }
+.block { display: block; }
+.overflow-hidden { overflow: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.overflow-auto { overflow: auto; }
+
+/* Position utilities */
+.fixed { position: fixed; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.z-50 { z-index: 50; }
+.bottom-0 { bottom: 0; }
+.left-0 { left: 0; }
+.right-0 { right: 0; }
+.top-0 { top: 0; }
+
+/* Gap utilities */
+.gap-1 { gap: 0.125rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+
+/* Responsive utilities */
+@media (min-width: 1024px) {
+  .lg\:flex { display: flex; }
+  .lg\:hidden { display: none !important; }
+  .lg\:p-6 { padding: 1.5rem; }
+  .lg\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .lg\:pt-6 { padding-top: 1.5rem; }
+  .lg\:pb-4 { padding-bottom: 1rem; }
+  .lg\:pb-6 { padding-bottom: 1.5rem; }
+}
+
+/* Or target all buttons with fill="clear" in calendar context */
+.calendar-grid-container ion-button[fill="clear"] .button-native {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+
+/* Ionic Tab Bar styling for mobile bottom navigation */
+/* Use standalone IonTabBar without IonTabs wrapper for Next.js routing */
+ion-tab-bar,
+ion-tab-bar.bottom-nav-bar {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 10 !important;
+  display: flex !important;
+  background: var(--ion-background-color, #ffffff) !important;
+  border-top: 1px solid var(--ion-border-color, #e5e7eb) !important;
+  height: 56px !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+}
+
+/* Ensure tab bar respects safe area on mobile */
+ion-tab-bar.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+  height: calc(56px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Style tab buttons */
+ion-tab-button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 4px 8px !important;
+  height: 100% !important;
+  color: var(--ion-color-medium, #6b7280) !important;
+  text-decoration: none !important;
+}
+
+ion-tab-button[selected] {
+  color: var(--ion-color-primary, #a72edf) !important;
+}
+
+ion-tab-button ion-icon {
+  font-size: 24px !important;
+  margin-bottom: 4px !important;
+}
+
+ion-tab-button ion-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+}
+
+/* Hide on desktop */
+@media (min-width: 1024px) {
+  ion-tab-bar.lg\:hidden {
+    display: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Font preload for better performance - Barriecito font */
+@font-face {
+  font-family: 'Barriecito';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/barriecito/v3/WWXljewp9Kq49k8B3xQJfLrFfQ.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  
+    /* Font Family */
+    --ion-font-family: "Barriecito", system-ui;
+
+    --ion-font-size-base: 16px;
+
+    /* Ionic Primary Color (Blue) */
+    --ion-color-primary: #a72edf;
+    --ion-color-primary-rgb: 59, 130, 246;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #600763;
+    --ion-color-primary-tint: #f18bff;
+
+      /* Success Color (Green - for income) */
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-shade: #16a34a;
+  --ion-color-success-tint: #4ade80;
+
+  /* Danger Color (Red - for expenses) */
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #dc2626;
+  --ion-color-danger-tint: #f87171;
+
+  /* Medium/Secondary Color (Gray) */
+  --ion-color-medium: #6b7280;
+  --ion-color-medium-rgb: 107, 114, 128;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-shade: #4b5563;
+  --ion-color-medium-tint: #9ca3af;
+
+  /* Light Color (Light Gray) */
+  --ion-color-light: #f3f4f6;
+  --ion-color-light-rgb: 243, 244, 246;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-shade: #d6d7da;
+  --ion-color-light-tint: #f5f6f7;
+
+  /* Dark Color (Dark Gray) */
+  --ion-color-dark: #1f2937;
+  --ion-color-dark-rgb: 31, 41, 55;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-shade: #111827;
+  --ion-color-dark-tint: #374151;
 }
 
-@theme inline {
+.login-card {
+  border:solid 1px var(--ion-color-primary);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+ion-item {
+  text-decoration: none;
+  color: var(--ion-color-primary);
+  border:solid 1px var(--ion-color-primary);
+}
+
+/* Custom CSS variables */
+:root {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -23,4 +345,71 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  /* Prevent FOUC - ensure body is styled immediately */
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Mobile-First Optimizations [UPDATED - Mobile-First - 2025-01-22] */
+* {
+  /* Optimize touch scrolling and gestures */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Allow vertical scrolling and pinch zoom */
+html {
+  touch-action: pan-y pinch-zoom;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Safe area support for notches and home indicators */
+@supports (padding: max(0px)) {
+  .safe-area-inset-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+  
+  .safe-area-inset-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  
+  .safe-area-inset-left {
+    padding-left: max(env(safe-area-inset-left), 0px);
+  }
+  
+  .safe-area-inset-right {
+    padding-right: max(env(safe-area-inset-right), 0px);
+  }
+}
+
+/* Prevent text size adjustment on iOS */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Optimize animations for mobile performance */
+@media (prefers-reduced-motion: no-preference) {
+  * {
+    will-change: auto;
+  }
+}
+
+/* Toast positioning - Mobile: bottom-center, Desktop: top-right */
+/* react-hot-toast creates a div with class 'react-hot-toast' */
+.react-hot-toast {
+  position: fixed;
+  z-index: 9999;
+}
+
+@media (min-width: 1024px) {
+  .react-hot-toast {
+    top: 1rem !important;
+    bottom: auto !important;
+    right: 1rem !important;
+    left: auto !important;
+    transform: none !important;
+  }
 }

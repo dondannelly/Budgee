@@ -1,4 +1,4 @@
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, eachWeekOfInterval, eachMonthOfInterval, format, parseISO, addWeeks, subWeeks, addDays } from 'date-fns'
+import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, eachWeekOfInterval, eachMonthOfInterval, format, parseISO, addWeeks, subWeeks, addDays, subDays, isSameDay, isSameMonth } from 'date-fns'
 
 export type PeriodType = 'weekly' | 'biweekly' | 'monthly'
 
@@ -152,5 +152,55 @@ export function getDateRangeForView(viewType: 'year' | 'month' | 'week' | 'biwee
       }
     }
   }
+}
+
+/**
+ * Calendar day interface for calendar grid generation
+ */
+export interface CalendarDay {
+  date: Date
+  isCurrentMonth: boolean
+  isToday: boolean
+  dayOfWeek: number
+}
+
+/**
+ * Get all days for a calendar month grid
+ * Includes days from previous and next months to fill complete weeks
+ * @param month - Date representing the month to display
+ * @param weekStartDay - Week start day (0 = Sunday, 1 = Monday, etc.)
+ * @returns Array of CalendarDay objects for the calendar grid
+ */
+export function getCalendarDays(month: Date, weekStartDay: number = 0): CalendarDay[] {
+  const monthStart = getMonthStart(month)
+  const monthEnd = getMonthEnd(month)
+  const today = new Date()
+  
+  // Get the first day of the first week (may be in previous month)
+  const firstWeekStart = getWeekStart(monthStart, weekStartDay)
+  
+  // Get the last day of the last week (may be in next month)
+  const lastWeekEnd = getWeekEnd(monthEnd, weekStartDay)
+  
+  const days: CalendarDay[] = []
+  let currentDate = new Date(firstWeekStart)
+  
+  // Generate all days from first week start to last week end
+  while (currentDate <= lastWeekEnd) {
+    const isCurrentMonth = isSameMonth(currentDate, month)
+    const isToday = isSameDay(currentDate, today)
+    const dayOfWeek = currentDate.getDay()
+    
+    days.push({
+      date: new Date(currentDate),
+      isCurrentMonth,
+      isToday,
+      dayOfWeek,
+    })
+    
+    currentDate = addDays(currentDate, 1)
+  }
+  
+  return days
 }
 

@@ -163,3 +163,442 @@ const BudgetAppRules = {
    - Never log sensitive financial information
    - Use HTTPS for all API calls
    - Implement rate limiting on write operations
+
+---
+
+## Mobile-First Data Entry Patterns [UPDATED - Mobile-First - 2025-01-22]
+
+### Mobile-Optimized Currency Input [UPDATED - Gluestack-UI Migration]
+```typescript
+// Good: Touch-optimized currency input using gluestack-ui Input
+'use client'
+import { Input } from '@/components/ui/Input'
+import { formatCurrency, parseCurrency } from '@/lib/utils/currency'
+
+export function MobileCurrencyInput({ 
+  value, 
+  onChange, 
+  currency = 'USD' 
+}: { 
+  value: number
+  onChange: (value: number) => void
+  currency?: string
+}) {
+  const [displayValue, setDisplayValue] = useState('')
+  
+  return (
+    <div className="w-full">
+      <Input
+        label="Amount"
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        min="0"
+        value={displayValue}
+        onChange={(e) => {
+          const numValue = parseFloat(e.target.value) || 0
+          setDisplayValue(e.target.value)
+          onChange(numValue)
+        }}
+        onBlur={() => {
+          setDisplayValue(formatCurrency(value, currency))
+        }}
+        placeholder="0.00"
+        className="h-14 text-lg"
+      />
+      <p className="mt-1 text-sm text-gray-500">
+        {formatCurrency(value, currency)}
+      </p>
+    </div>
+  )
+}
+
+// OLD PATTERN (Desktop-sized - replaced):
+// <input className="h-8 px-2 text-sm" /> {/* ❌ Too small for mobile touch */}
+```
+
+### Mobile-Optimized Expense Form [UPDATED - Gluestack-UI Migration]
+```typescript
+// Good: Mobile-first expense form with gluestack-ui components
+'use client'
+import { MobileSheet } from '@/components/ui/MobileSheet'
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+import { MobileCurrencyInput } from '@/components/forms/MobileCurrencyInput'
+
+export function MobileExpenseForm({ isOpen, onClose, onSubmit }: {
+  isOpen: boolean
+  onClose: () => void
+  onSubmit: (data: ExpenseData) => void
+}) {
+  const [amount, setAmount] = useState(0)
+  const [categoryId, setCategoryId] = useState('')
+  
+  return (
+    <MobileSheet isOpen={isOpen} onClose={onClose}>
+      <form 
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit({ amount, categoryId })
+        }}
+        className="space-y-6"
+      >
+        <MobileCurrencyInput
+          value={amount}
+          onChange={setAmount}
+        />
+        
+        <Input
+          label="Category *"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          required
+        />
+        
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full"
+        >
+          Add Expense
+        </Button>
+      </form>
+    </MobileSheet>
+  )
+}
+
+// OLD PATTERN (Desktop modal - replaced with mobile sheet):
+// <div className="fixed inset-0 z-50 flex items-center justify-center">
+//   <div className="w-full max-w-md"> {/* ❌ Not optimized for mobile */}
+// </div>
+// </div>
+```
+
+### Touch-Optimized Category Selector
+```typescript
+// Good: Mobile-friendly category selector with large touch targets
+'use client'
+import { motion } from 'framer-motion'
+
+export function MobileCategorySelector({ 
+  categories, 
+  selectedId, 
+  onSelect 
+}: {
+  categories: Category[]
+  selectedId?: string
+  onSelect: (id: string) => void
+}) {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {categories.map((category) => (
+        <motion.button
+          key={category.id}
+          onClick={() => onSelect(category.id)}
+          whileTap={{ scale: 0.95 }}
+          className={`
+            min-h-[88px]        {/* Mobile: Large touch target (44px x 2) */}
+            px-4 py-4
+            rounded-lg
+            border-2
+            text-left
+            ${selectedId === category.id 
+              ? 'border-blue-500 bg-blue-50' 
+              : 'border-gray-200 bg-white'
+            }
+          `}
+        >
+          <div className="text-2xl mb-1">{category.icon}</div>
+          <div className="text-sm font-medium">{category.name}</div>
+        </motion.button>
+      ))}
+    </div>
+  )
+}
+
+// OLD PATTERN (Desktop dropdown - replaced):
+// <select className="h-8"> {/* ❌ Small dropdown, hard to use on mobile */}
+// </select>
+```
+
+### Mobile-Optimized Date Picker [UPDATED - Gluestack-UI Migration]
+```typescript
+// Good: Mobile-optimized date input using gluestack-ui Input
+import { Input } from '@/components/ui/Input'
+
+export function MobileDateInput({ 
+  value, 
+  onChange 
+}: { 
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <Input
+      type="date"
+      label="Date"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="min-h-[56px] text-lg"
+    />
+  )
+}
+
+// Uses gluestack-ui Input component with:
+// - Built-in label via FormControlLabel
+// - Mobile-first sizing (48px minimum height)
+// - Proper touch target sizing
+```
+
+### Mobile Data Entry Best Practices [UPDATED - Mobile-First - 2025-01-22]
+
+1. **Form Layout**
+   - Full-width inputs on mobile
+   - Stack form fields vertically
+   - Adequate spacing between fields (minimum 16px)
+   - Large, easy-to-tap submit buttons (minimum 48px height)
+
+2. **Input Types**
+   - Use appropriate `inputMode` attributes (decimal, numeric, tel, email)
+   - Use native date/time pickers where possible
+   - Provide clear labels above inputs
+   - Show formatted currency values on blur
+
+3. **Touch Targets**
+   - Minimum 44x44px for all interactive elements
+   - Primary actions: 48-56px height
+   - Category buttons: 88px+ (44px x 2) for easy tapping
+   - Adequate spacing (8px minimum) between touch targets
+
+4. **Visual Feedback**
+   - Animate button presses (scale down on tap)
+   - Highlight selected categories/options
+   - Show loading states during submission
+   - Provide clear error messages with adequate spacing
+
+5. **Form Presentation**
+   - Use bottom sheet pattern for mobile forms
+   - Full-screen modals on very small screens
+   - Easy-to-reach close/submit buttons
+   - Smooth animations when opening/closing forms
+
+---
+
+## Unified Budget Page Architecture [UPDATED - Unified Budget - 2025-01-22]
+
+### Overview
+The Budget page combines income and expense entries into a single unified view, replacing the previous separate Income and Expenses pages. This provides a more holistic view of financial transactions and simplifies navigation.
+
+### Navigation Structure
+- **Single Navigation Item**: "Budget" replaces separate "Income" and "Expenses" links
+- **Route**: `/budget` (replaces `/income` and `/expenses`)
+- **Icon**: Budget-related icon (💰 or 📊) in navigation
+
+### Component Architecture
+
+#### BudgetView Component
+```typescript
+// Good: Unified budget view combining income and expenses
+'use client'
+import { useState, useEffect } from 'react'
+import { BudgetFilter } from '@/components/budget/BudgetFilter'
+import { BudgetList } from '@/components/budget/BudgetList'
+
+export function BudgetView({ 
+  initialIncomeEntries, 
+  initialExpenseEntries,
+  initialView = 'month',
+  initialDate 
+}: BudgetViewProps) {
+  const [filterType, setFilterType] = useState<'all' | 'income' | 'expenses'>('all')
+  const [viewType, setViewType] = useState<ViewType>(initialView)
+  const [selectedDate, setSelectedDate] = useState<Date>(initialDate || new Date())
+  
+  // Combined data fetching for both income and expenses
+  // Filter client-side based on filterType
+  // Display combined totals
+  
+  return (
+    <div className="space-y-6">
+      <BudgetFilter 
+        filterType={filterType} 
+        onFilterChange={setFilterType} 
+      />
+      <BudgetList 
+        entries={filteredEntries}
+        filterType={filterType}
+      />
+    </div>
+  )
+}
+```
+
+#### BudgetList Component
+```typescript
+// Good: Unified list displaying both income and expenses
+'use client'
+import { formatDate } from '@/lib/utils/date'
+import { formatCurrency } from '@/lib/utils/currency'
+
+interface BudgetEntry {
+  id: string
+  type: 'income' | 'expense'
+  date: string
+  amount: number
+  // Income fields
+  source?: string
+  jobs?: { name: string; company: string | null } | null
+  // Expense fields
+  category?: { name: string; color: string }
+  subcategory?: { name: string }
+  merchant?: string | null
+  // Common fields
+  notes?: string | null
+  period_type: 'weekly' | 'biweekly' | 'monthly'
+}
+
+export function BudgetList({ entries, filterType }: BudgetListProps) {
+  // Sort by date (most recent first)
+  const sortedEntries = [...entries].sort((a, b) => 
+    new Date(b.date).getTime() - new Date(a.date).getTime()
+  )
+  
+  return (
+    <Card>
+      <div className="space-y-3">
+        {sortedEntries.map((entry) => (
+          <BudgetEntryItem 
+            key={entry.id} 
+            entry={entry} 
+            type={entry.type}
+          />
+        ))}
+      </div>
+    </Card>
+  )
+}
+```
+
+#### BudgetFilter Component
+```typescript
+// Good: Mobile-first filter control
+'use client'
+import { motion } from 'framer-motion'
+
+export function BudgetFilter({ 
+  filterType, 
+  onFilterChange 
+}: BudgetFilterProps) {
+  const options = [
+    { value: 'all', label: 'All' },
+    { value: 'income', label: 'Income' },
+    { value: 'expenses', label: 'Expenses' }
+  ]
+  
+  return (
+    <div className="flex gap-2 rounded-lg bg-gray-100 p-1">
+      {options.map((option) => (
+        <motion.button
+          key={option.value}
+          onClick={() => onFilterChange(option.value)}
+          whileTap={{ scale: 0.95 }}
+          className={`
+            flex-1
+            min-h-[44px]        {/* Mobile: Minimum touch target */}
+            px-4 py-2
+            rounded-md
+            text-sm font-medium
+            transition-colors
+            ${filterType === option.value
+              ? 'bg-white text-blue-600 shadow-sm'
+              : 'text-gray-600 hover:text-gray-900'
+            }
+          `}
+        >
+          {option.label}
+        </motion.button>
+      ))}
+    </div>
+  )
+}
+```
+
+### Data Fetching Pattern
+```typescript
+// Good: Fetch both income and expenses in parallel
+export default async function BudgetPage({ searchParams }: BudgetPageProps) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  
+  if (!user) redirect('/login')
+  
+  // Calculate date range
+  const dateRange = getDateRangeForView(viewType, selectedDate, weekStartDay)
+  const startDate = dateRange.start.toISOString().split('T')[0]
+  const endDate = dateRange.end.toISOString().split('T')[0]
+  
+  // Fetch both in parallel
+  const [incomeResult, expenseResult] = await Promise.all([
+    supabase
+      .from('income_entries')
+      .select('*')
+      .eq('user_id', user.id)
+      .gte('date', startDate)
+      .lte('date', endDate)
+      .order('date', { ascending: false }),
+    supabase
+      .from('expense_entries')
+      .select('*')
+      .eq('user_id', user.id)
+      .gte('date', startDate)
+      .lte('date', endDate)
+      .order('date', { ascending: false })
+  ])
+  
+  // Join with related data (jobs, categories)
+  // Pass to BudgetView component
+}
+```
+
+### Visual Distinction
+- **Income Entries**: Green color scheme, income icon (💰), positive amounts
+- **Expense Entries**: Red color scheme, expense icon (💸), negative amounts (or red text)
+- **Unified Sorting**: All entries sorted by date (most recent first)
+- **Type Indicator**: Clear visual distinction between income and expense entries
+
+### Filtering Logic
+- **All**: Show both income and expense entries
+- **Income**: Show only income entries
+- **Expenses**: Show only expense entries
+- Filter applied client-side for performance
+- Maintain filter state in URL params for shareability
+
+### Best Practices
+
+1. **Unified Data Model**
+   - Use discriminated union type for entries: `type: 'income' | 'expense'`
+   - Type-safe access to type-specific fields
+   - Shared common fields (date, amount, notes, period_type)
+
+2. **Performance**
+   - Fetch both datasets in parallel
+   - Apply filter client-side (no additional server requests)
+   - Use React.memo for list items
+   - Virtual scrolling for large lists (if needed)
+
+3. **Mobile-First Design**
+   - Filter control uses segmented control pattern (mobile-friendly)
+   - Touch targets meet 44x44px minimum
+   - Swipe-to-delete for expenses (maintain existing behavior)
+   - Smooth animations for filter changes
+
+4. **Navigation Updates**
+   - Update BottomNav, Sidebar, and MobileDrawer
+   - Replace Income/Expenses with single Budget link
+   - Consider redirecting old routes for backward compatibility
+
+5. **Entry Actions**
+   - Both "Add Income" and "Add Expense" buttons in page header
+   - Edit/delete actions work for both types
+   - Maintain existing form components (IncomeForm, ExpenseForm)

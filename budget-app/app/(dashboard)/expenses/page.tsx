@@ -4,9 +4,10 @@ import { ExpenseView } from '@/components/expenses/ExpenseView'
 import { AddExpenseButton } from '@/components/expenses/AddExpenseButton'
 import { getDateRangeForView } from '@/lib/utils/date'
 import type { ViewType } from '@/components/shared/ViewSelector'
+import { PageTransition } from '@/components/layout/PageTransition'
 
 interface ExpensesPageProps {
-  searchParams: { view?: string; date?: string }
+  searchParams: Promise<{ view?: string; date?: string }>
 }
 
 export default async function ExpensesPage({ searchParams }: ExpensesPageProps) {
@@ -20,8 +21,9 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
   }
 
   // Get view type and date from search params, default to current month
-  const viewType = (searchParams.view as ViewType) || 'month'
-  const selectedDate = searchParams.date ? new Date(searchParams.date) : new Date()
+  const params = await searchParams
+  const viewType = (params.view as ViewType) || 'month'
+  const selectedDate = params.date ? new Date(params.date) : new Date()
   
   // Get user's week start day preference
   const { data: profile } = await supabase
@@ -79,16 +81,18 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
   })) || []
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-end">
-        <AddExpenseButton />
+    <PageTransition>
+      <div className="space-y-6">
+        <div className="flex items-center justify-end">
+          <AddExpenseButton />
+        </div>
+        <ExpenseView 
+          initialEntries={expenseEntriesWithCategories} 
+          initialView={viewType}
+          initialDate={selectedDate.toISOString().split('T')[0]}
+        />
       </div>
-      <ExpenseView 
-        initialEntries={expenseEntriesWithCategories} 
-        initialView={viewType}
-        initialDate={selectedDate.toISOString().split('T')[0]}
-      />
-    </div>
+    </PageTransition>
   )
 }
 

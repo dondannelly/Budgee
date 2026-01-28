@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { CategoryManager } from '@/components/categories/CategoryManager'
 import { JobManager } from '@/components/categories/JobManager'
+import { PageTransition } from '@/components/layout/PageTransition'
 
 export default async function CategoriesPage() {
   const supabase = await createClient()
@@ -41,20 +42,22 @@ export default async function CategoriesPage() {
   }))
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Categories & Jobs</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage your income and expense categories, and set up jobs for automatic income tracking
-        </p>
-      </div>
+    <PageTransition>
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Categories & Jobs</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Manage your income and expense categories, and set up jobs for automatic income tracking
+          </p>
+        </div>
 
-      <CategoryManager initialCategories={categoriesWithSubcategories || []} />
-      
-      <div className="border-t border-gray-200 pt-8">
-        <JobManager initialJobs={jobs || []} />
+        <CategoryManager initialCategories={categoriesWithSubcategories || []} />
+        
+        <div className="border-t border-gray-200 pt-8">
+          <JobManager initialJobs={jobs || []} />
+        </div>
       </div>
-    </div>
+    </PageTransition>
   )
 }
 

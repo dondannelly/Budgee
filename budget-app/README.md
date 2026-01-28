@@ -13,10 +13,12 @@ A personal budgeting web application built with Next.js, Supabase, and TypeScrip
 
 ## Tech Stack
 
-- **Frontend/Backend**: Next.js 14+ (App Router) with TypeScript
+- **Frontend/Backend**: Next.js 16+ (App Router) with TypeScript
+- **UI Framework**: Ionic React (web-native, mobile-first)
 - **Database & Auth**: Supabase (PostgreSQL + built-in authentication)
-- **Styling**: Tailwind CSS
+- **Styling**: Tailwind CSS + Ionic CSS
 - **Charts**: Recharts
+- **Animations**: Framer Motion
 - **Notifications**: React Hot Toast
 
 ## Getting Started

@@ -1,0 +1,329 @@
+---
+description: Standards for gluestack-ui component usage in budget app
+globs: ["**/components/**/*.{ts,tsx}", "**/app/**/*.{ts,tsx}"]
+priority: 25
+dependencies: ["framework/nextjs-app-router.mdc", "framework/mobile-first.mdc"]
+---
+
+# Gluestack-UI Standards
+
+## Core Principles
+
+### Component Wrapper Pattern
+- All gluestack-ui components are wrapped in `components/ui/` to maintain consistent API
+- Wrappers preserve existing component interfaces for easier migration
+- Wrappers add mobile-first optimizations and Framer Motion animations
+- Import from `@/components/ui/` not directly from `@gluestack-ui/themed`
+
+### Mobile-First Design
+- All components maintain 44px minimum touch targets
+- Responsive sizing: mobile-first base styles, desktop enhancements
+- Touch-optimized interactions with proper spacing
+- Native app-like feel with Framer Motion animations
+
+### Bundle Size Optimization
+- Use selective imports: `import { Button } from '@gluestack-ui/themed'`
+- Avoid barrel imports that pull in entire library
+- Leverage Next.js tree-shaking in production builds
+- Keep Framer Motion separate (don't duplicate animation logic)
+
+## Component Usage
+
+### Button Component
+
+**Import**: `import { Button } from '@/components/ui/Button'`
+
+**Variants**:
+- `primary` - Solid primary button (blue)
+- `secondary` - Outline button
+- `outline` - Outlined button
+- `ghost` - Link-style button
+- `danger` - Solid error button (red)
+
+**Sizes**:
+- `sm` - 44px minimum height
+- `md` - 48px height (default)
+- `lg` - 56px height for primary actions
+
+**Example**:
+```typescript
+import { Button } from '@/components/ui/Button'
+
+<Button variant="primary" size="lg" isLoading={isSubmitting}>
+  Submit
+</Button>
+```
+
+**Features**:
+- Framer Motion tap animations (scale down on tap)
+- Loading state with spinner
+- Disabled state handling
+- Mobile-first touch targets
+
+### Input Component
+
+**Import**: `import { Input } from '@/components/ui/Input'`
+
+**Props**:
+- `label` - Optional label (uses FormControlLabel)
+- `error` - Error message (uses FormControlError)
+- `inputMode` - Mobile keyboard type (auto-detected from type)
+- All standard input props supported
+
+**Example**:
+```typescript
+import { Input } from '@/components/ui/Input'
+
+<Input
+  type="number"
+  label="Amount"
+  inputMode="decimal"
+  error={errors.amount}
+  value={amount}
+  onChange={(e) => setAmount(e.target.value)}
+/>
+```
+
+**Features**:
+- Built-in label and error handling via FormControl
+- Mobile-first sizing (48px height)
+- Auto-detects inputMode from type
+- Proper mobile keyboard types
+
+### Card Component
+
+**Import**: `import { Card } from '@/components/ui/Card'`
+
+**Props**:
+- `title` - Optional card title
+- `description` - Optional card description
+- All Box props supported
+
+**Example**:
+```typescript
+import { Card } from '@/components/ui/Card'
+
+<Card title="Dashboard Stats" description="Your monthly overview">
+  <DashboardContent />
+</Card>
+```
+
+**Features**:
+- Responsive padding (16px mobile, 24px desktop)
+- Built-in shadow and border styling
+- Title and description support
+- Mobile-first design
+
+### MobileSheet Component
+
+**Import**: `import { MobileSheet } from '@/components/ui/MobileSheet'`
+
+**Props**:
+- `isOpen` - Controls sheet visibility
+- `onClose` - Close handler
+- `title` - Optional sheet title
+- `children` - Sheet content
+
+**Example**:
+```typescript
+import { MobileSheet } from '@/components/ui/MobileSheet'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+
+<MobileSheet isOpen={isOpen} onClose={onClose} title="Add Expense">
+  <form className="space-y-4">
+    <Input label="Amount" type="number" />
+    <Button variant="primary" size="lg" className="w-full">
+      Submit
+    </Button>
+  </form>
+</MobileSheet>
+```
+
+**Features**:
+- Uses gluestack-ui Actionsheet
+- Framer Motion animations for open/close
+- Mobile-first bottom sheet pattern
+- Backdrop and drag handle included
+- Prevents body scroll when open
+
+## Theme Configuration
+
+### Theme Tokens
+
+Theme is configured in `lib/gluestack-ui/config.ts`:
+
+**Spacing**:
+- `$touch-target` - 44px (minimum touch target)
+- `$touch-target-md` - 48px (medium touch target)
+- `$touch-target-lg` - 56px (large touch target)
+- `$mobile-padding` - 16px (mobile horizontal padding)
+- `$desktop-padding` - 24px (desktop horizontal padding)
+
+**Sizes**:
+- `$input-mobile` - 48px (mobile input height)
+- `$input-desktop` - 44px (desktop input height)
+- `$button-sm` - 44px (small button)
+- `$button-md` - 48px (medium button)
+- `$button-lg` - 56px (large button)
+
+**Colors**:
+- `$primary.*` - Primary color scale (blue)
+- `$success.*` - Success color scale (green, for income)
+- `$error.*` - Error color scale (red, for expenses)
+
+**Breakpoints**:
+- `base` - 0px (mobile, default)
+- `sm` - 640px (tablet)
+- `md` - 768px
+- `lg` - 1024px (desktop)
+- `xl` - 1280px
+
+### Using Theme Tokens
+
+```typescript
+import { Box } from '@gluestack-ui/themed'
+
+// Use theme tokens in gluestack-ui components
+<Box p="$4" sx={{ '@lg': { p: '$6' } }}>
+  {/* Mobile: 16px padding, Desktop: 24px padding */}
+</Box>
+```
+
+## Framer Motion Integration
+
+### Animation Pattern
+
+All gluestack-ui components can be wrapped with Framer Motion for animations:
+
+```typescript
+import { motion } from 'framer-motion'
+import { Button } from '@/components/ui/Button'
+import { buttonTap } from '@/lib/utils/animations'
+
+<motion.div whileTap={buttonTap}>
+  <Button variant="primary">Tap Me</Button>
+</motion.div>
+```
+
+### Page Transitions
+
+Use Framer Motion for page transitions (not gluestack-ui):
+
+```typescript
+import { motion } from 'framer-motion'
+import { pageVariants, pageTransition } from '@/lib/utils/animations'
+
+<motion.div
+  initial="initial"
+  animate="animate"
+  exit="exit"
+  variants={pageVariants}
+  transition={pageTransition}
+>
+  {/* Page content */}
+</motion.div>
+```
+
+## Best Practices
+
+1. **Always Import from Wrappers**
+   - Use `@/components/ui/Button` not `@gluestack-ui/themed`
+   - Maintains consistent API and mobile-first optimizations
+
+2. **Mobile-First Sizing**
+   - Use `size="lg"` for primary actions (56px)
+   - Use `size="md"` for standard buttons (48px)
+   - Use `size="sm"` for secondary actions (44px minimum)
+
+3. **Form Components**
+   - Use `Input` component for all form inputs
+   - Leverage built-in label and error handling
+   - Set appropriate `inputMode` for mobile keyboards
+
+4. **Responsive Design**
+   - Use `sx` prop for responsive styles in gluestack-ui components
+   - Mobile-first: base styles for mobile, enhance for desktop
+   - Use breakpoint tokens: `@sm`, `@md`, `@lg`, `@xl`
+
+5. **Animations**
+   - Keep Framer Motion for page transitions and complex animations
+   - Use gluestack-ui for structure, Framer Motion for motion
+   - Don't duplicate animation logic
+
+6. **Bundle Size**
+   - Import components individually
+   - Avoid importing entire component families
+   - Use dynamic imports for heavy components (modals, drawers)
+
+## Common Patterns
+
+### Form with Validation
+
+```typescript
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+
+<form onSubmit={handleSubmit} className="space-y-4">
+  <Input
+    label="Amount"
+    type="number"
+    inputMode="decimal"
+    error={errors.amount}
+    value={amount}
+    onChange={(e) => setAmount(e.target.value)}
+  />
+  <Input
+    label="Category"
+    error={errors.category}
+    value={category}
+    onChange={(e) => setCategory(e.target.value)}
+  />
+  <Button
+    type="submit"
+    variant="primary"
+    size="lg"
+    isLoading={isSubmitting}
+    className="w-full"
+  >
+    Submit
+  </Button>
+</form>
+```
+
+### Card with Content
+
+```typescript
+import { Card } from '@/components/ui/Card'
+
+<Card title="Dashboard" description="Your monthly overview">
+  <div className="space-y-4">
+    {/* Card content */}
+  </div>
+</Card>
+```
+
+### Mobile Sheet Form
+
+```typescript
+import { MobileSheet } from '@/components/ui/MobileSheet'
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+
+<MobileSheet isOpen={isOpen} onClose={onClose} title="Add Expense">
+  <form className="space-y-4">
+    <Input label="Amount" type="number" />
+    <Input label="Category" />
+    <Button variant="primary" size="lg" className="w-full">
+      Add Expense
+    </Button>
+  </form>
+</MobileSheet>
+```
+
+## Migration Notes
+
+- All custom UI components have been migrated to gluestack-ui
+- Component APIs remain the same for backward compatibility
+- Mobile-first design and Framer Motion animations preserved
+- Bundle size optimized through tree-shaking and selective imports

@@ -142,8 +142,14 @@ components/
   ├── charts/         # Chart/visualization components
   ├── forms/          # Reusable form components
   ├── layout/         # Layout components (Navbar, Sidebar)
-  └── ui/             # Base UI components (Button, Card, Input)
+  └── ui/             # Base UI components (Button, Card, Input) - Uses Ionic React
 ```
+
+### Ionic React Component Usage [UPDATED - Ionic Migration]
+- All UI components in `components/ui/` use Ionic React under the hood
+- Import from `@/components/ui/` to maintain consistent API
+- Components maintain mobile-first design and Framer Motion animations
+- See `.cursor/rules/framework/ionic.mdc` for detailed usage patterns
 
 ### Component Naming
 - Use PascalCase for component files: `ExpenseForm.tsx`
@@ -168,3 +174,245 @@ components/
    - Use URL search params for filter state
    - Use Server Components for server state
    - Minimize prop drilling with context when needed
+
+---
+
+## Mobile-First Component Patterns [UPDATED - Mobile-First - 2025-01-22]
+
+### Mobile Navigation Pattern
+```typescript
+// Good: Mobile-first bottom navigation with page transitions
+'use client'
+import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+export function MobileBottomNav() {
+  const pathname = usePathname()
+  
+  const navItems = [
+    { href: '/dashboard', icon: '📊', label: 'Dashboard' },
+    { href: '/income', icon: '💰', label: 'Income' },
+    { href: '/expenses', icon: '💸', label: 'Expenses' },
+    { href: '/categories', icon: '📁', label: 'Categories' },
+    { href: '/settings', icon: '⚙️', label: 'Settings' },
+  ]
+  
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 safe-area-inset-bottom lg:hidden">
+      <div className="flex items-center justify-around h-16">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-4"
+          >
+            <motion.div
+              whileTap={{ scale: 0.95 }}
+              className={pathname === item.href ? 'text-blue-600' : 'text-gray-500'}
+            >
+              {item.icon}
+            </motion.div>
+            <span className="text-xs mt-1">{item.label}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+// Desktop fallback: Top navigation (commented out old desktop-only pattern)
+// OLD PATTERN (Desktop-first - replaced with mobile-first approach):
+// <nav className="hidden lg:flex"> {/* ❌ Mobile users see nothing */}
+//   {/* Desktop navigation */}
+// </nav>
+```
+
+### Page Transitions with Framer Motion
+```typescript
+// Good: Mobile-optimized page transitions
+'use client'
+import { motion } from 'framer-motion'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+const pageVariants = {
+  initial: { opacity: 0, x: 20 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 }
+}
+
+const pageTransition = {
+  type: 'tween',
+  ease: 'easeInOut',
+  duration: 0.3
+}
+
+export default function PageWrapper({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const [displayChildren, setDisplayChildren] = useState(children)
+  
+  useEffect(() => {
+    setDisplayChildren(children)
+  }, [children])
+  
+  return (
+    <motion.div
+      key={pathname}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={pageVariants}
+      transition={pageTransition}
+      className="min-h-screen pb-20 lg:pb-0" // Padding for bottom nav on mobile
+    >
+      {displayChildren}
+    </motion.div>
+  )
+}
+```
+
+### Mobile-Optimized Layout Pattern
+```typescript
+// Good: Mobile-first layout with responsive enhancements
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Mobile: Bottom navigation, Desktop: Top navigation */}
+      <MobileBottomNav />
+      <DesktopTopNav className="hidden lg:block" />
+      
+      {/* Main content with safe area padding */}
+      <main className="
+        pt-4 pb-20        {/* Mobile: padding for bottom nav */}
+        lg:pt-8 lg:pb-8   {/* Desktop: standard padding */}
+        px-4              {/* Mobile: 16px horizontal padding */}
+        lg:px-8           {/* Desktop: 32px horizontal padding */}
+        max-w-7xl mx-auto
+      ">
+        {children}
+      </main>
+    </div>
+  )
+}
+
+// OLD PATTERN (Desktop-first - replaced):
+// <div className="lg:pt-8"> {/* ❌ No mobile padding */}
+//   <nav className="lg:flex"> {/* ❌ Hidden on mobile */}
+// </div>
+```
+
+### Mobile Sheet/Modal Pattern [UPDATED - Ionic Migration]
+```typescript
+// Good: Mobile-optimized bottom sheet using Ionic IonModal
+'use client'
+import { MobileSheet } from '@/components/ui/MobileSheet'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+
+export function ExpenseForm({ isOpen, onClose }: {
+  isOpen: boolean
+  onClose: () => void
+}) {
+  return (
+    <MobileSheet isOpen={isOpen} onClose={onClose} title="Add Expense">
+      <form className="space-y-4">
+        <Input label="Amount" type="number" inputMode="decimal" />
+        <Input label="Category" />
+        <Button variant="primary" size="lg" className="w-full">
+          Add Expense
+        </Button>
+      </form>
+    </MobileSheet>
+  )
+}
+
+// MobileSheet uses Ionic IonModal with built-in bottom sheet animations
+// See components/ui/MobileSheet.tsx for implementation
+```
+
+### Responsive Component Pattern
+```typescript
+// Good: Mobile-first responsive components
+export function ResponsiveGrid({ items }: { items: any[] }) {
+  return (
+    <div className="
+      grid
+      grid-cols-1        {/* Mobile: single column */}
+      gap-4              {/* Mobile: 16px gap */}
+      sm:grid-cols-2     {/* Tablet: 2 columns */}
+      sm:gap-6           {/* Tablet: 24px gap */}
+      lg:grid-cols-3     {/* Desktop: 3 columns */}
+      lg:gap-8           {/* Desktop: 32px gap */}
+    ">
+      {items.map((item) => (
+        <Card key={item.id}>{/* Card content */}</Card>
+      ))}
+    </div>
+  )
+}
+
+// OLD PATTERN (Desktop-first - replaced):
+// <div className="grid-cols-3 lg:grid-cols-1"> {/* ❌ Breaks on mobile */}
+// </div>
+```
+
+### Mobile-Optimized Navigation
+```typescript
+// Good: Mobile-first navigation with desktop fallback
+'use client'
+import { useState } from 'react'
+import { Drawer } from '@/components/layout/Drawer'
+import { BottomNav } from '@/components/layout/BottomNav'
+import { TopNav } from '@/components/layout/TopNav'
+
+export function AppNavigation() {
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  
+  return (
+    <>
+      {/* Mobile: Bottom navigation (primary) */}
+      <BottomNav className="lg:hidden" />
+      
+      {/* Desktop: Top navigation (fallback) */}
+      <TopNav className="hidden lg:flex" />
+      
+      {/* Mobile: Drawer for secondary navigation */}
+      <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)}>
+        {/* Drawer content */}
+      </Drawer>
+    </>
+  )
+}
+
+// OLD PATTERN (Desktop-first - replaced):
+// <nav className="hidden lg:flex"> {/* ❌ Mobile users see nothing */}
+//   {/* Navigation */}
+// </nav>
+```
+
+## Mobile-First Best Practices [UPDATED - Mobile-First - 2025-01-22]
+
+1. **Layout Design**
+   - Start with mobile layout (single column, stacked)
+   - Use mobile-first Tailwind classes (base styles, then `sm:`, `lg:` modifiers)
+   - Test on actual mobile devices
+   - Account for safe areas (notches, home indicators)
+
+2. **Navigation**
+   - Bottom navigation bar for primary actions (mobile-first)
+   - Drawer for secondary navigation
+   - Desktop fallback to top nav/sidebar
+   - Smooth page transitions with Framer Motion
+
+3. **Performance**
+   - Optimize for mobile bundle size
+   - Lazy load heavy components
+   - Use dynamic imports for non-critical features
+   - Optimize images for mobile viewports
+
+4. **Touch Optimization**
+   - Minimum 44x44px touch targets
+   - Adequate spacing between interactive elements
+   - Support swipe gestures where appropriate
+   - Provide visual feedback for all interactions

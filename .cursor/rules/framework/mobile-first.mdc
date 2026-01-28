@@ -1,0 +1,371 @@
+---
+description: Mobile-first design standards and native app experience patterns for budget app
+globs: ["**/*.{ts,tsx}", "**/components/**/*.{ts,tsx}"]
+priority: 15
+dependencies: ["core/budget-core.mdc", "framework/nextjs-app-router.mdc"]
+---
+
+# Mobile-First Design Standards
+
+## Core Principles
+
+### Mobile-First Approach
+- Design and develop for mobile devices (phones and tablets) first
+- Desktop is a progressive enhancement, not the primary target
+- All layouts start with mobile base styles, then enhance for larger screens
+- Test on actual mobile devices, not just browser dev tools
+
+### Native App Experience
+- App should feel like a native iOS/Android app, not a web page
+- Use native-like transitions and animations
+- Follow platform conventions (iOS Human Interface Guidelines, Material Design)
+- Smooth 60fps animations on mid-range mobile devices
+
+### Touch Optimization
+- All interactions optimized for touch input
+- Minimum 44x44px touch targets (iOS/Android standard)
+- Adequate spacing between interactive elements (minimum 8px)
+- Support common touch gestures (swipe, pull-to-refresh, long-press)
+
+## Code Standards
+
+### Touch Target Sizing
+```typescript
+// Good: Proper touch target sizing
+<button className="min-h-[44px] min-w-[44px] px-4 py-3">
+  {/* 44px minimum height, adequate padding */}
+  Add Expense
+</button>
+
+// Bad: Too small for touch
+<button className="h-6 px-2 text-xs"> {/* ❌ Only 24px height */}
+  Add
+</button>
+```
+
+### Framer Motion Page Transitions
+```typescript
+// Good: Native-like page transitions
+'use client'
+import { motion } from 'framer-motion'
+import { useRouter } from 'next/navigation'
+
+const pageVariants = {
+  initial: { opacity: 0, x: 20 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 }
+}
+
+const pageTransition = {
+  type: 'tween',
+  ease: 'easeInOut',
+  duration: 0.3
+}
+
+export default function Page() {
+  return (
+    <motion.div
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={pageVariants}
+      transition={pageTransition}
+    >
+      {/* Page content */}
+    </motion.div>
+  )
+}
+
+// Bad: No transitions or abrupt changes
+export default function Page() {
+  return <div>{/* ❌ No animation, feels like web page */}</div>
+}
+```
+
+### Bottom Navigation Bar (Mobile-First)
+```typescript
+// Good: Mobile-first bottom navigation
+'use client'
+import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+export function BottomNav() {
+  const pathname = usePathname()
+  
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 safe-area-inset-bottom lg:hidden">
+      <div className="flex items-center justify-around h-16">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-4"
+          >
+            <motion.div
+              whileTap={{ scale: 0.95 }}
+              className={pathname === item.href ? 'text-blue-600' : 'text-gray-500'}
+            >
+              {item.icon}
+            </motion.div>
+            <span className="text-xs mt-1">{item.label}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+// Bad: Desktop-first top navigation only
+<nav className="hidden lg:flex"> {/* ❌ Mobile users see nothing */}
+  {/* Navigation */}
+</nav>
+```
+
+### Drawer/Sidebar Pattern
+```typescript
+// Good: Mobile drawer with smooth animation
+'use client'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
+
+export function Drawer({ isOpen, onClose, children }) {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/50 z-40"
+          />
+          {/* Drawer */}
+          <motion.div
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ type: 'tween', duration: 0.3 }}
+            className="fixed left-0 top-0 bottom-0 w-80 bg-white z-50 shadow-xl"
+          >
+            {children}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// Bad: No animation or abrupt appearance
+{isOpen && <div className="fixed left-0">{/* ❌ No animation */}</div>}
+```
+
+### Swipe Gestures
+```typescript
+// Good: Swipe to delete with Framer Motion
+'use client'
+import { motion, useMotionValue, useTransform } from 'framer-motion'
+import { useState } from 'react'
+
+export function SwipeableListItem({ onDelete, children }) {
+  const x = useMotionValue(0)
+  const opacity = useTransform(x, [-100, 0], [0, 1])
+  const [isDragging, setIsDragging] = useState(false)
+
+  return (
+    <motion.div
+      drag="x"
+      dragConstraints={{ left: -100, right: 0 }}
+      style={{ x }}
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={(_, info) => {
+        if (info.offset.x < -50) {
+          onDelete()
+        }
+        setIsDragging(false)
+      }}
+      className="relative"
+    >
+      {children}
+      <motion.div
+        style={{ opacity }}
+        className="absolute right-0 top-0 bottom-0 flex items-center bg-red-500 px-4"
+      >
+        <span className="text-white">Delete</span>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+// Bad: No gesture support
+<div>{/* ❌ Can't swipe, must use button */}</div>
+```
+
+### Mobile-Optimized Forms [UPDATED - Gluestack-UI Migration]
+```typescript
+// Good: Touch-optimized form inputs using gluestack-ui components
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+
+<form className="space-y-4">
+  <Input
+    type="number"
+    label="Amount"
+    inputMode="decimal"
+    // ✅ Uses gluestack-ui Input with:
+    // - Built-in label via FormControlLabel
+    // - Mobile-first sizing (48px minimum height)
+    // - Proper inputMode for mobile keyboards
+  />
+  <Button
+    type="submit"
+    variant="primary"
+    size="lg"
+    className="w-full"
+    // ✅ Uses gluestack-ui Button with:
+    // - Mobile-first sizing (56px for large)
+    // - Framer Motion tap animations
+    // - Proper touch target sizing
+  >
+    Submit
+  </Button>
+</form>
+
+// Bad: Desktop-sized inputs or raw HTML elements
+<input className="h-8 px-2" /> {/* ❌ Too small for mobile, not using gluestack-ui */}
+```
+
+### Responsive Breakpoints (Mobile-First)
+```typescript
+// Good: Mobile-first responsive design
+<div className="
+  p-4           {/* Mobile: 16px padding */}
+  sm:p-6        {/* Tablet: 24px padding */}
+  lg:p-8        {/* Desktop: 32px padding */}
+  grid
+  grid-cols-1   {/* Mobile: 1 column */}
+  sm:grid-cols-2 {/* Tablet: 2 columns */}
+  lg:grid-cols-3 {/* Desktop: 3 columns */}
+">
+  {/* Content */}
+</div>
+
+// Bad: Desktop-first approach
+<div className="
+  lg:p-8        {/* ❌ No mobile styles, breaks on small screens */}
+  grid-cols-3
+  lg:grid-cols-1
+">
+```
+
+### Performance Optimization
+```typescript
+// Good: Optimized animations for 60fps
+import { motion } from 'framer-motion'
+
+<motion.div
+  animate={{ opacity: 1, y: 0 }}
+  transition={{
+    type: 'tween',
+    ease: 'easeOut',
+    duration: 0.3
+  }}
+  style={{ willChange: 'transform, opacity' }} // ✅ GPU acceleration
+>
+  Content
+</motion.div>
+
+// Bad: Animating layout properties
+<motion.div
+  animate={{ width: '100%', height: '200px' }} // ❌ Causes layout reflow
+>
+  Content
+</motion.div>
+```
+
+## Validation Rules
+
+```typescript
+const MobileFirstRules = {
+  // Ensure touch target sizing
+  touchTargetSize: {
+    pattern: /min-h-\[44px\]|min-h-11|h-\[44px\]|h-11/,
+    message: "All interactive elements must have minimum 44x44px touch targets"
+  },
+  
+  // Check for Framer Motion usage
+  framerMotionUsage: {
+    pattern: /from\s+['"]framer-motion['"]|import.*framer-motion/,
+    message: "Use Framer Motion for animations and transitions"
+  },
+  
+  // Verify mobile-first breakpoints
+  mobileFirstBreakpoints: {
+    pattern: /(?:^|\s)(?:p-|m-|w-|h-|text-|grid-cols-|flex-)(?!sm:|md:|lg:|xl:)/,
+    message: "Use mobile-first approach: base styles for mobile, then enhance with breakpoints"
+  }
+};
+```
+
+## Best Practices
+
+1. **Layout Design**
+   - Start with mobile layout (single column, stacked)
+   - Use flexbox/grid for responsive layouts
+   - Test on actual devices, not just browser dev tools
+   - Account for safe areas (notches, home indicators)
+
+2. **Navigation**
+   - Bottom navigation bar for primary actions (mobile)
+   - Drawer for secondary navigation
+   - Desktop fallback to top nav/sidebar
+   - Smooth page transitions between routes
+
+3. **Forms & Inputs**
+   - Full-width inputs on mobile
+   - Large, easy-to-tap buttons (minimum 44px height)
+   - Use appropriate input types (tel, email, number, decimal)
+   - Native date/time pickers where possible
+   - Clear error states with adequate spacing
+
+4. **Animations**
+   - Use Framer Motion for all animations
+   - Maintain 60fps performance
+   - Prefer transform and opacity (GPU-accelerated)
+   - Avoid animating layout properties
+   - Use appropriate easing curves
+
+5. **Touch Gestures**
+   - Support swipe for navigation and actions
+   - Implement pull-to-refresh for lists
+   - Swipe to delete for list items
+   - Long-press for context menus
+   - Provide visual feedback for all gestures
+
+6. **Performance**
+   - Optimize images for mobile (WebP, responsive sizes)
+   - Lazy load heavy components
+   - Code split by route
+   - Minimize JavaScript bundle size
+   - Use React.memo and useMemo to prevent unnecessary re-renders
+
+## Security Considerations
+
+1. **Touch Events**
+   - Validate touch input to prevent accidental actions
+   - Implement proper gesture recognition
+   - Prevent gesture hijacking attacks
+
+2. **Performance**
+   - Monitor animation performance
+   - Test on low-end devices
+   - Implement performance budgets
+   - Use performance monitoring tools
+
+3. **Accessibility**
+   - Ensure touch targets are accessible
+   - Provide keyboard alternatives for gestures
+   - Test with screen readers
+   - Maintain proper focus management

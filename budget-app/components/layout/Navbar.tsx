@@ -1,43 +1,67 @@
 'use client'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import toast from 'react-hot-toast'
+import { IonButtons, IonContent, IonHeader, IonMenu, IonMenuButton, IonPage, IonTitle, IonToolbar, IonList, IonItem, IonLabel } from '@ionic/react';
+import { ClientOnly } from '@/components/ClientOnly'
 
-export function Navbar() {
-  const router = useRouter()
-  const supabase = createClient()
+/**
+ * Navbar component for desktop navigation
+ * [UPDATED - Mobile-First - 2025-01-22]
+ * Hidden on mobile, shown on desktop (lg:flex)
+ */
+interface NavbarProps {
+  className?: string
+}
 
-  const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) {
-      toast.error('Failed to log out')
-    } else {
-      toast.success('Logged out successfully')
-      router.push('/login')
-      router.refresh()
-    }
-  }
+export function Navbar({ className }: NavbarProps) {
+  // Navbar implementation with Ionic menu
 
+  
   return (
-    <nav className="bg-white border-b border-gray-200">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center">
-            <Link href="/dashboard" className="text-xl font-bold text-gray-900">
-              Budget App
-            </Link>
-          </div>
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
-        </div>
-      </div>
-    </nav>
-  )
+    <div className={className} suppressHydrationWarning>
+      <ClientOnly>
+        <IonMenu contentId="main-content" suppressHydrationWarning>
+          <IonHeader >
+            <IonToolbar >
+              <IonTitle >Menu</IonTitle>
+            </IonToolbar>
+          </IonHeader>
+          <IonContent className="" >
+            <IonList>
+              <IonItem button={true} detail={false} routerLink="/dashboard" >
+                <IonLabel>
+                  Dashboard
+                </IonLabel>
+              </IonItem>
+              <IonItem button={true} detail={false} routerLink="/budget" >
+                <IonLabel>
+                  Budget
+                </IonLabel>
+              </IonItem>
+              <IonItem button={true} detail={false} routerLink="/categories" >
+                <IonLabel>
+                  Categories
+                </IonLabel>
+              </IonItem>
+              <IonItem button={true} detail={false} routerLink="/settings" >
+                <IonLabel>
+                  Settings
+                </IonLabel>
+              </IonItem>
+            </IonList>
+          </IonContent>
+        </IonMenu>
+        <IonPage id="main-content" >
+          <IonHeader >
+            <IonToolbar >
+              <IonButtons slot="start">
+                <IonMenuButton ></IonMenuButton>
+              </IonButtons>
+              <IonTitle >Menu</IonTitle>
+            </IonToolbar>
+          </IonHeader>
+        </IonPage>
+      </ClientOnly>
+    </div>
+  );
 }
 

@@ -1,39 +1,73 @@
-import React from 'react'
-import { cn } from '@/lib/utils/cn'
+'use client'
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+import React from 'react'
+import { IonItem, IonLabel, IonInput } from '@ionic/react'
+import { ClientOnly } from '@/components/ClientOnly'
+
+/**
+ * Input component with mobile-first optimizations
+ * [UPDATED - Ionic Migration]
+ * Uses Ionic IonInput with IonItem and IonLabel
+ * Touch-optimized with larger height and text size for mobile
+ */
+export interface InputProps extends React.ComponentProps<typeof IonInput> {
   label?: string
   error?: string
+  inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'
 }
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type = 'text', label, error, id, ...props }, ref) => {
+export const Input = React.forwardRef<HTMLIonInputElement, InputProps>(
+  ({ type = 'text', label, error, id, inputMode, className = '', ...props }, ref) => {
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`
+    
+    // Auto-detect inputMode based on type if not provided
+    const autoInputMode = inputMode || (
+      type === 'number' || type === 'tel' ? 'numeric' :
+      type === 'email' ? 'email' :
+      type === 'url' ? 'url' :
+      type === 'search' ? 'search' :
+      undefined
+    )
 
     return (
-      <div className="w-full">
-        {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
-            {label}
-          </label>
-        )}
-        <input
-          type={type}
-          id={inputId}
-          className={cn(
-            'flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm',
-            'ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium',
-            'placeholder:text-gray-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-            'disabled:cursor-not-allowed disabled:opacity-50',
-            error && 'border-red-500 focus-visible:ring-red-500',
-            className
-          )}
-          ref={ref}
-          {...props}
-        />
+      <div className={className}>
+        <ClientOnly>
+          <IonItem className={error ? 'ion-invalid' : ''} lines="full" suppressHydrationWarning>
+            {label && (
+              <IonLabel position="stacked">{label}</IonLabel>
+            )}
+            <IonInput
+              ref={ref}
+              type={type}
+              id={inputId}
+              inputMode={autoInputMode}
+              placeholder={props.placeholder}
+              value={props.value}
+              onIonInput={(e) => {
+                if (props.onChange) {
+                  // Convert Ionic event to standard React event
+                  const syntheticEvent = {
+                    target: { value: e.detail.value },
+                  } as React.ChangeEvent<HTMLInputElement>
+                  props.onChange(syntheticEvent)
+                }
+              }}
+              onIonBlur={props.onBlur}
+              onIonFocus={props.onFocus}
+              disabled={props.disabled}
+              required={props.required}
+              suppressHydrationWarning
+              {...(props as any)}
+            />
+            {error && (
+              <div slot="error" className="ion-invalid ion-touch-icon">
+                {error}
+              </div>
+            )}
+          </IonItem>
+        </ClientOnly>
         {error && (
-          <p className="mt-1 text-sm text-red-600">{error}</p>
+          <div className="text-sm text-red-500 mt-1 ml-4">{error}</div>
         )}
       </div>
     )
@@ -41,4 +75,3 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 )
 
 Input.displayName = 'Input'
-

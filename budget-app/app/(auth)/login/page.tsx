@@ -1,11 +1,23 @@
 'use client'
 
 import { useState } from 'react'
+import { 
+  IonPage, 
+  IonContent, 
+  IonCard, 
+  IonCardContent, 
+  IonCardHeader, 
+  IonCardSubtitle, 
+  IonCardTitle,
+  IonList,
+  IonItem,
+  IonInput,
+  IonButton
+} from '@ionic/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { ClientOnly } from '@/components/ClientOnly'
 import toast from 'react-hot-toast'
 
 export default function LoginPage() {
@@ -27,75 +39,97 @@ export default function LoginPage() {
 
       if (error) throw error
 
-      toast.success('Logged in successfully!')
+      toast.success('Successfully signed in!')
       router.push('/dashboard')
-      router.refresh()
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to log in')
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to sign in. Please check your credentials.'
+      toast.error(errorMessage)
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
-            Sign in to your account
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
-            <Link href="/signup" className="font-medium text-blue-600 hover:text-blue-500">
-              create a new account
-            </Link>
-          </p>
-        </div>
-        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
-          <div className="space-y-4 rounded-md shadow-sm">
-            <Input
-              label="Email address"
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-            <Input
-              label="Password"
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="text-sm">
-              <Link
-                href="/forgot-password"
-                className="font-medium text-blue-600 hover:text-blue-500"
-              >
-                Forgot your password?
-              </Link>
-            </div>
-          </div>
-
-          <div>
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-              Sign in
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <ClientOnly>
+      <IonPage>
+        <IonContent className="ion-padding">
+          <IonCard className="login-card">
+            <IonCardHeader>
+              <IonCardTitle>Sign in to your account</IonCardTitle>
+              <IonCardSubtitle>
+                Or{' '}
+                <Link href="/signup" className="font-medium text-blue-600 hover:text-blue-500">
+                  create a new account
+                </Link>
+              </IonCardSubtitle>
+            </IonCardHeader>
+            
+            <IonCardContent>
+              <form onSubmit={handleLogin}>
+                <IonList className="ion-no-padding ion-margin-bottom">
+                  <IonItem>
+                    <IonInput
+                      label="Email address"
+                      labelPlacement="floating"
+                      id="email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      required
+                      value={email}
+                      onIonInput={(e) => setEmail(e.detail.value!)}
+                      placeholder="you@example.com"
+                    />
+                  </IonItem>
+                  <IonItem>
+                    <IonInput
+                      label="Password"
+                      labelPlacement="floating"
+                      id="password"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                      value={password}
+                      onIonInput={(e) => setPassword(e.detail.value!)}
+                      placeholder="••••••••"
+                    />
+                  </IonItem>
+                </IonList>
+                
+                <div className="ion-text-center ion-margin-bottom">
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
+                
+                <IonButton
+                  type="submit"
+                  fill="solid"
+                  expand="full"
+                  disabled={isLoading}
+                  className="ion-margin-bottom"
+                >
+                  {isLoading ? 'Signing in...' : 'Sign in'}
+                </IonButton>
+                
+                <IonButton
+                  type="button"
+                  fill="outline"
+                  expand="full"
+                  disabled={isLoading}
+                  onClick={() => router.push('/signup')}
+                >
+                  Create an account
+                </IonButton>
+              </form>
+            </IonCardContent>
+          </IonCard>
+        </IonContent>
+      </IonPage>
+    </ClientOnly>
   )
 }
-

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BudgetList, type BudgetEntry } from '@/components/budget/BudgetList'
@@ -8,8 +8,9 @@ import { BudgetFilter, type FilterType } from '@/components/budget/BudgetFilter'
 import { BudgetCalendar } from '@/components/budget/BudgetCalendar'
 import { ViewSelector, type ViewType } from '@/components/shared/ViewSelector'
 import { getDateRangeForView, formatDate, formatDateForInput } from '@/lib/utils/date'
+import { format } from 'date-fns'
 import { formatCurrency } from '@/lib/utils/currency'
-import { IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonDatetime, IonDatetimeButton, IonModal } from '@ionic/react';
+import { IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonDatetime, IonDatetimeButton, IonModal, IonFooter, IonToolbar, IonButtons, IonButton } from '@ionic/react';
 import { ClientOnly } from '@/components/ClientOnly'
 
 import "@/app/budget.css";
@@ -71,6 +72,7 @@ export function BudgetView({
   const [isLoading, setIsLoading] = useState(false)
   const [weekStartDay, setWeekStartDay] = useState(0)
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
+  const datetimeModalRef = useRef<HTMLIonModalElement>(null)
 
   useEffect(() => {
     // Load user preferences for week start day
@@ -288,7 +290,76 @@ export function BudgetView({
     <div className="space-y-6">
       
        {/* Combined totals */}
-      <ClientOnly>
+      
+
+      
+
+      {/* <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="mt-1 text-sm text-gray-500">{getDateLabel()}</p>
+          </div>
+        </div>
+      </div> */}
+
+      <div className="ion-display-flex ion-flex-row ion-align-items-center ion-justify-content-between gap-2">
+        <ClientOnly>
+          <IonDatetimeButton datetime="datetime" id="open-datetime-modal" suppressHydrationWarning />
+          <IonModal ref={datetimeModalRef} trigger="open-datetime-modal" keepContentsMounted suppressHydrationWarning>
+            <IonDatetime
+              id="datetime"
+              presentation="month-year"
+              value={format(selectedDate, 'yyyy-MM')}
+              formatOptions={{
+                date: {
+                  month: 'long',
+                  year: 'numeric',
+                },
+              }}
+              onIonChange={(e) => {
+                const v = e.detail.value
+                if (typeof v === 'string') {
+                  const [y, m] = v.split('-').map(Number)
+                  setSelectedDate(new Date(y, m - 1, 1))
+                }
+              }}
+              suppressHydrationWarning
+            />
+            <IonFooter suppressHydrationWarning>
+              <IonToolbar suppressHydrationWarning>
+                <IonButtons slot="end" suppressHydrationWarning>
+                  <IonButton strong onClick={() => datetimeModalRef.current?.dismiss()} suppressHydrationWarning>
+                    Done
+                  </IonButton>
+                </IonButtons>
+              </IonToolbar>
+            </IonFooter>
+          </IonModal>
+        </ClientOnly>
+      
+      
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <ViewSelector viewType={viewType} onViewChange={handleViewChange} />
+        </div>
+      </div>
+
+      </div>
+
+      
+
+      {/* Calendar view for month, list for other views */}
+      {viewType === 'month' && !isLoading && (
+        <BudgetCalendar
+          month={selectedDate}
+          entries={combinedEntries}
+          weekStartDay={weekStartDay}
+          selectedDay={selectedDay}
+          onDayClick={handleDayClick}
+        />
+      )}
+
+<ClientOnly>
         <div className="ion-display-flex ion-flex-row ion-align-items-stretch ion-align-content-stretch ion-justify-content-between gap-2">
           <IonCard color="success" className="ion-flex-grow-1" suppressHydrationWarning>
             <IonCardHeader className="p-2" suppressHydrationWarning>
@@ -326,81 +397,6 @@ export function BudgetView({
           </IonCard>
         </div>
       </ClientOnly>
-
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <ViewSelector viewType={viewType} onViewChange={handleViewChange} />
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="mt-1 text-sm text-gray-500">{getDateLabel()}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
-        <button
-          onClick={() => navigatePeriod('prev')}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[44px]"
-        >
-          ← Previous
-        </button>
-        <input
-          type="date"
-          value={selectedDate.toISOString().split('T')[0]}
-          onChange={(e) => handleDateChange(new Date(e.target.value))}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
-        />
-        <button
-          onClick={() => navigatePeriod('next')}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[44px]"
-        >
-          Next →
-        </button>
-      </div>
-
-      
-
-      {/* Calendar view for month, list for other views */}
-      {viewType === 'month' && !isLoading && (
-        <BudgetCalendar
-          month={selectedDate}
-          entries={combinedEntries}
-          weekStartDay={weekStartDay}
-          selectedDay={selectedDay}
-          onDayClick={handleDayClick}
-        />
-      )}
-
-
-
-<div style={{ border: '1px solid red', width:'30px', height:'30px' }}>
-      <IonDatetimeButton datetime="datetime"></IonDatetimeButton>
-
-      <IonModal keepContentsMounted={true}>
-        <IonDatetime
-          id="datetime"
-          presentation="date-time"
-          value="2023-11-02T01:22:00"
-          formatOptions={{
-            date: {
-              weekday: 'short',
-              month: 'long',
-              day: '2-digit',
-            },
-            time: {
-              hour: '2-digit',
-              minute: '2-digit',
-            },
-          }}
-        ></IonDatetime>
-      </IonModal>
-    </div>
 
 
       {/* Filter control */}

@@ -56,42 +56,9 @@ export function BottomNav() {
   const pathname = usePathname()
   const router = useRouter()
 
-  // #region agent log
-  useEffect(() => {
-    fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/layout/BottomNav.tsx:mount',message:'BottomNav component mounting',data:{pathname,hasMounted:true},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'G'})}).catch(()=>{});
-    
-    // Check if tab bar is in DOM and styled
-    setTimeout(() => {
-      const tabBar = document.querySelector('ion-tab-bar');
-      const tabButtons = document.querySelectorAll('ion-tab-button');
-      const tabBarStyle = tabBar ? window.getComputedStyle(tabBar) : null;
-      const firstButton = tabButtons[0] ? window.getComputedStyle(tabButtons[0]) : null;
-      fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/layout/BottomNav.tsx:dom-check',message:'Checking if IonTabBar is in DOM and styled',data:{hasTabBar:!!tabBar,tabButtonCount:tabButtons.length,tabBarDisplay:tabBarStyle?.display,tabBarPosition:tabBarStyle?.position,tabBarBottom:tabBarStyle?.bottom,tabBarHeight:tabBarStyle?.height,buttonDisplay:firstButton?.display},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'G'})}).catch(()=>{});
-    }, 500);
-
-    // Add click listeners to track navigation
-    const handleTabClick = (e: Event) => {
-      const target = e.target as HTMLElement;
-      const tabButton = target.closest('ion-tab-button');
-      if (tabButton) {
-        const href = tabButton.getAttribute('data-href');
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/layout/BottomNav.tsx:tab-click',message:'Tab button clicked',data:{href,currentPath:pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H'})}).catch(()=>{});
-      }
-    };
-    
-    document.addEventListener('click', handleTabClick);
-    return () => {
-      document.removeEventListener('click', handleTabClick);
-    };
-  }, [pathname]);
-  // #endregion
-
   const handleTabClick = useCallback((href: string) => {
-    // #region agent log
-    fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/layout/BottomNav.tsx:handleTabClick',message:'Handling tab click with Next.js router',data:{href,currentPath:pathname},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'H'})}).catch(()=>{});
-    // #endregion
     router.push(href);
-  }, [router, pathname]);
+  }, [router]);
 
   return (
     <ClientOnly>

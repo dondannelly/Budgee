@@ -47,25 +47,14 @@ export function JobManager({ initialJobs }: JobManagerProps) {
   useEffect(() => {
     const loadWageHistory = async () => {
       if (jobs.length === 0) {
-        // #region agent log
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-skip',message:'Skipping wage history load - no jobs',data:{jobCount:0},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-        // #endregion
         return
       }
 
       const jobIds = jobs.map(j => j.id).filter(id => id) // Filter out any null/undefined IDs
       
       if (jobIds.length === 0) {
-        // #region agent log
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-skip',message:'Skipping wage history load - no valid job IDs',data:{jobCount:jobs.length,jobIds:jobs.map(j => j.id)},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-        // #endregion
         return
       }
-      
-      // #region agent log
-      const queryStart = performance.now();
-      fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-start',message:'Loading wage history',data:{jobCount:jobs.length,jobIds},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-      // #endregion
       
       let data, error;
       try {
@@ -77,40 +66,14 @@ export function JobManager({ initialJobs }: JobManagerProps) {
         data = result.data;
         error = result.error;
       } catch (err) {
-        // #region agent log
-        const catchError = err instanceof Error ? { message: err.message, stack: err.stack, name: err.name } : { error: String(err) };
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-catch',message:'Exception caught during wage history query',data:{catchError,jobIds},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-        // #endregion
         console.error('Exception loading wage history:', err)
         return
       }
 
-      // #region agent log
-      const queryEnd = performance.now();
-      const queryDuration = queryEnd - queryStart;
-      // #endregion
-
       if (error) {
-        // #region agent log
-        const errorDetails = {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-          errorString: String(error),
-          errorJSON: JSON.stringify(error),
-          errorKeys: Object.keys(error || {}),
-        };
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-error',message:'Error loading wage history',data:{error:errorDetails,queryDuration,jobIds},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-        // #endregion
         console.error('Error loading wage history:', error)
-        console.error('Error details:', errorDetails)
         return
       }
-
-      // #region agent log
-      fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:loadWageHistory-success',message:'Wage history loaded successfully',data:{entryCount:data?.length || 0,queryDuration},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-      // #endregion
 
       const historyMap: Record<string, WageHistoryEntry[]> = {}
       data?.forEach(entry => {
@@ -163,11 +126,6 @@ export function JobManager({ initialJobs }: JobManagerProps) {
   }
 
   const handleWageHistoryUpdate = async (jobId: string) => {
-    // #region agent log
-    const updateStart = performance.now();
-    fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:handleWageHistoryUpdate-start',message:'Updating wage history',data:{jobId},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-    // #endregion
-    
     let data, error;
     try {
       const result = await supabase
@@ -178,30 +136,12 @@ export function JobManager({ initialJobs }: JobManagerProps) {
       data = result.data;
       error = result.error;
     } catch (err) {
-      // #region agent log
-      const catchError = err instanceof Error ? { message: err.message, stack: err.stack, name: err.name } : { error: String(err) };
-      fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:handleWageHistoryUpdate-catch',message:'Exception caught during wage history update query',data:{catchError,jobId},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-      // #endregion
       console.error('Exception loading wage history:', err)
       return
     }
 
     if (error) {
-      // #region agent log
-      const errorDetails = {
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-        code: error.code,
-        errorString: String(error),
-        errorJSON: JSON.stringify(error),
-        errorKeys: Object.keys(error || {}),
-      };
-      const updateEnd = performance.now();
-      fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'components/categories/JobManager.tsx:handleWageHistoryUpdate-error',message:'Error loading wage history',data:{error:errorDetails,queryDuration:updateEnd-updateStart,jobId},timestamp:new Date().getTime(),sessionId:'debug-session',runId:'run1',hypothesisId:'J'})}).catch(()=>{});
-      // #endregion
       console.error('Error loading wage history:', error)
-      console.error('Error details:', errorDetails)
       return
     }
 

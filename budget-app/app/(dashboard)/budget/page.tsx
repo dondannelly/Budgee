@@ -120,7 +120,6 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
       <div className="space-y-6">
         <div className="flex items-center justify-end gap-2">
           <AddIncomeButton />
-          <AddExpenseButton />
         </div>
         <BudgetView 
           initialIncomeEntries={incomeEntriesWithJobs} 

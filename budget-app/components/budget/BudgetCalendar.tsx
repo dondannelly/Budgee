@@ -128,32 +128,6 @@ export function BudgetCalendar({
     return weekGroups
   }, [calendarDays])
 
-  // #region agent log
-  useEffect(() => {
-    const logGridLayout = () => {
-      const grid = document.querySelector('.calendar-grid-container')
-      const firstRow = document.querySelector('.calendar-week-row')
-      const cols = document.querySelectorAll('.calendar-day-col')
-      
-      if (grid && firstRow && cols.length > 0) {
-        const gridRect = grid.getBoundingClientRect()
-        const rowRect = firstRow.getBoundingClientRect()
-        const firstCol = cols[0] as HTMLElement
-        const colRect = firstCol?.getBoundingClientRect()
-        const colStyles = firstCol ? window.getComputedStyle(firstCol) : null
-        
-        fetch('http://127.0.0.1:7248/ingest/0861df5e-140e-468a-8f62-f2cd7250e175',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BudgetCalendar.tsx:grid-layout-post-fix',message:'Grid layout measurements after CSS Grid fix',data:{gridWidth:gridRect.width,rowWidth:rowRect.width,colCount:cols.length,firstColWidth:colRect?.width,firstColDisplay:colStyles?.display,firstColGridColumn:colStyles?.gridColumn,firstColWidthPercent:colRect ? (colRect.width / rowRect.width * 100).toFixed(2) + '%' : null},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
-      }
-    }
-    
-    // Log after render
-    setTimeout(logGridLayout, 100)
-    
-    // Also log on window resize
-    window.addEventListener('resize', logGridLayout)
-    return () => window.removeEventListener('resize', logGridLayout)
-  }, [weeks, weekdayLabels])
-  // #endregion
 
   return (
     

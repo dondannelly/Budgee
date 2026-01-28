@@ -14,7 +14,68 @@
 @import "@ionic/react/css/flex-utils.css";
 @import "@ionic/react/css/display.css";
 
-/* Custom utility classes - replacing Tailwind */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  
+    /* Font Family */
+    --ion-font-family: "Barriecito", system-ui;
+
+    --ion-font-size-base: 16px;
+
+    --ion-space-base: 16px;
+
+    /* Ionic Primary Color (Blue) */
+    --ion-color-primary: #a72edf;
+    --ion-color-primary-rgb: 59, 130, 246;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #600763;
+    --ion-color-primary-tint: #f18bff;
+
+      /* Success Color (Green - for income) */
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-shade: #16a34a;
+  --ion-color-success-tint: #4ade80;
+
+  /* Danger Color (Red - for expenses) */
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #dc2626;
+  --ion-color-danger-tint: #f87171;
+
+  /* Medium/Secondary Color (Gray) */
+  --ion-color-medium: #6b7280;
+  --ion-color-medium-rgb: 107, 114, 128;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-shade: #4b5563;
+  --ion-color-medium-tint: #9ca3af;
+
+  /* Light Color (Light Gray) */
+  --ion-color-light: #f3f4f6;
+  --ion-color-light-rgb: 243, 244, 246;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-shade: #d6d7da;
+  --ion-color-light-tint: #f5f6f7;
+
+  /* Dark Color (Dark Gray) */
+  --ion-color-dark: #1f2937;
+  --ion-color-dark-rgb: 31, 41, 55;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-shade: #111827;
+  --ion-color-dark-tint: #374151;
+}
+
+/* Custom CSS variables */
+:root {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
 
 /* Flexbox utilities */
 .flex { display: flex; }
@@ -123,13 +184,42 @@
 .text-blue-600 { color: #2563eb; }
 .text-white { color: #ffffff; }
 .text-black { color: #000000; }
+.text-slate-600 { color: #475569; }
+.text-emerald-600 { color: #059669; }
+.text-amber-600 { color: #d97706; }
+.text-danger { --color: var(--ion-color-danger); }
+.text-success { --color: var(--ion-color-success); }
 
 /* Background utilities */
+.bg-none { background-color: #ffffff00; }
 .bg-white { background-color: #ffffff; }
 .bg-gray-50 { background-color: #f9fafb; }
 .bg-gray-100 { background-color: #f3f4f6; }
 .bg-gray-200 { background-color: #e5e7eb; }
-.bg-primary { background-color: var(--ion-color-primary);}
+.bg-primary { background-color: var(--ion-color-primary); }
+.bg-danger { background-color: var(--ion-color-danger); }
+.bg-success { background-color: var(--ion-color-success); }
+
+/* IonChip: use --background/--color so your utilities work inside Shadow DOM */
+ion-chip.bg-primary { --background: var(--ion-color-primary); }
+ion-chip.bg-white { --background: #ffffff; }
+ion-chip.text-gray-600 { --color: #4b5563; }
+ion-chip.text-slate-600 { --color: #475569; }
+ion-chip.text-emerald-600 { --color: #059669; }
+ion-chip.text-amber-600 { --color: #d97706; }
+
+/* Shadow utilities */
+.shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+
+/* Hover utilities */
+.hover\:text-slate-600:hover { color: #475569; }
+.hover\:text-emerald-600:hover { color: #059669; }
+.hover\:text-amber-600:hover { color: #d97706; }
+.hover\:text-gray-900:hover { color: #111827; }
+ion-chip.hover\:text-slate-600:hover { --color: #475569; }
+ion-chip.hover\:text-emerald-600:hover { --color: #059669; }
+ion-chip.hover\:text-amber-600:hover { --color: #d97706; }
+ion-chip.hover\:text-gray-900:hover { --color: #111827; }
 
 /* Border utilities */
 .border { border-width: 1px; }
@@ -140,6 +230,7 @@
 .rounded { border-radius: 0.25rem; }
 .rounded-lg { border-radius: 0.5rem; }
 .rounded-md { border-radius: 0.375rem; }
+.round { border-radius: 100px; }
 
 /* Display utilities */
 .hidden { display: none; }
@@ -158,6 +249,10 @@
 .left-0 { left: 0; }
 .right-0 { right: 0; }
 .top-0 { top: 0; }
+.top-base { top: var(--ion-space-base); }
+.left-base { left: var(--ion-space-base); }
+.right-base { right: var(--ion-space-base); }
+.bottom-base { bottom: var(--ion-space-base); }
 
 /* Gap utilities */
 .gap-1 { gap: 0.125rem; }
@@ -261,59 +356,6 @@ ion-tab-button ion-label {
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  
-    /* Font Family */
-    --ion-font-family: "Barriecito", system-ui;
-
-    --ion-font-size-base: 16px;
-
-    /* Ionic Primary Color (Blue) */
-    --ion-color-primary: #a72edf;
-    --ion-color-primary-rgb: 59, 130, 246;
-    --ion-color-primary-contrast: #ffffff;
-    --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #600763;
-    --ion-color-primary-tint: #f18bff;
-
-      /* Success Color (Green - for income) */
-  --ion-color-success: #22c55e;
-  --ion-color-success-rgb: 34, 197, 94;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-shade: #16a34a;
-  --ion-color-success-tint: #4ade80;
-
-  /* Danger Color (Red - for expenses) */
-  --ion-color-danger: #ef4444;
-  --ion-color-danger-rgb: 239, 68, 68;
-  --ion-color-danger-contrast: #ffffff;
-  --ion-color-danger-shade: #dc2626;
-  --ion-color-danger-tint: #f87171;
-
-  /* Medium/Secondary Color (Gray) */
-  --ion-color-medium: #6b7280;
-  --ion-color-medium-rgb: 107, 114, 128;
-  --ion-color-medium-contrast: #ffffff;
-  --ion-color-medium-shade: #4b5563;
-  --ion-color-medium-tint: #9ca3af;
-
-  /* Light Color (Light Gray) */
-  --ion-color-light: #f3f4f6;
-  --ion-color-light-rgb: 243, 244, 246;
-  --ion-color-light-contrast: #000000;
-  --ion-color-light-shade: #d6d7da;
-  --ion-color-light-tint: #f5f6f7;
-
-  /* Dark Color (Dark Gray) */
-  --ion-color-dark: #1f2937;
-  --ion-color-dark-rgb: 31, 41, 55;
-  --ion-color-dark-contrast: #ffffff;
-  --ion-color-dark-shade: #111827;
-  --ion-color-dark-tint: #374151;
-}
-
 .login-card {
   border:solid 1px var(--ion-color-primary);
   max-width: 400px;
@@ -324,14 +366,6 @@ ion-item {
   text-decoration: none;
   color: var(--ion-color-primary);
   border:solid 1px var(--ion-color-primary);
-}
-
-/* Custom CSS variables */
-:root {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {

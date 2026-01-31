@@ -23,9 +23,11 @@
     "react-hot-toast": "^2.6.0",
     "recharts": "^3.7.0",
     "sass": "^1.97.3",
+    "papaparse": "^5.4.1",
     "zod": "^4.3.5"
   },
   "devDependencies": {
+    "@types/papaparse": "^5.3.14",
     "@babel/plugin-transform-flow-strip-types": "^7.27.1",
     "@types/node": "^20",
     "@types/react": "^19",

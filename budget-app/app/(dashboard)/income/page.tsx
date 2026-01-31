@@ -48,25 +48,33 @@ export default async function IncomePage({ searchParams }: IncomePageProps) {
     .lte('date', endDate)
     .order('date', { ascending: false })
 
-  // Fetch jobs separately and join them
+  // Fetch jobs and accounts separately and join them
   let incomeEntriesWithJobs = incomeEntries || []
   if (incomeEntries && incomeEntries.length > 0) {
     const jobIds = incomeEntries
       .map((entry) => entry.job_id)
       .filter((id): id is string => id !== null)
+    const accountIds = incomeEntries
+      .map((entry) => entry.account_id)
+      .filter((id): id is string => id !== null)
     
-    if (jobIds.length > 0) {
-      const { data: jobs } = await supabase
-        .from('jobs')
-        .select('id, name, company')
-        .in('id', jobIds)
-      
-      const jobsMap = new Map(jobs?.map((job) => [job.id, job]) || [])
-      incomeEntriesWithJobs = incomeEntries.map((entry) => ({
-        ...entry,
-        jobs: entry.job_id ? jobsMap.get(entry.job_id) || null : null,
-      }))
-    }
+    const [jobsResult, accountsResult] = await Promise.all([
+      jobIds.length > 0
+        ? supabase.from('jobs').select('id, name, company').in('id', jobIds)
+        : Promise.resolve({ data: [] }),
+      accountIds.length > 0
+        ? supabase.from('accounts').select('id, name').in('id', [...new Set(accountIds)])
+        : Promise.resolve({ data: [] }),
+    ])
+    
+    const jobsMap = new Map(jobsResult.data?.map((job) => [job.id, job]) || [])
+    const accountsMap = new Map(accountsResult.data?.map((a) => [a.id, a]) || [])
+    
+    incomeEntriesWithJobs = incomeEntries.map((entry) => ({
+      ...entry,
+      jobs: entry.job_id ? jobsMap.get(entry.job_id) || null : null,
+      accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
+    }))
   }
 
   if (incomeError) {

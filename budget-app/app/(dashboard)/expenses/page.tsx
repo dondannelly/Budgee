@@ -71,6 +71,16 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
     console.error('Error fetching subcategories:', subcategoriesError)
   }
 
+  // Fetch accounts for entries with account_id
+  const accountIds = expenseEntries
+    ?.map((e) => e.account_id)
+    .filter((id): id is string => !!id) || []
+  const uniqueAccountIds = [...new Set(accountIds)]
+  const { data: accounts } = uniqueAccountIds.length > 0
+    ? await supabase.from('accounts').select('id, name').in('id', uniqueAccountIds)
+    : { data: [] }
+  const accountsMap = new Map(accounts?.map((a) => [a.id, a]) || [])
+
   // Join the data
   const expenseEntriesWithCategories = expenseEntries?.map((entry) => ({
     ...entry,
@@ -78,6 +88,7 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
     subcategories: entry.subcategory_id
       ? subcategories?.find((s) => s.id === entry.subcategory_id) || null
       : null,
+    accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
   })) || []
 
   return (

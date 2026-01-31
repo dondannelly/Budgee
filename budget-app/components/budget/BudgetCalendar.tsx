@@ -134,10 +134,10 @@ export function BudgetCalendar({
       <ClientOnly>
         {/* STYLING AREA 1: Main Grid Container */}
         {/* Using CSS Grid for 7 equal columns instead of Ionic's flex grid */}
-        <div className="calendar-grid-container border border-gray-300 p-0 sm:p-0">
+        <div className="calendar-grid-container border border-default p-0 sm:p-0">
           {/* STYLING AREA 2: Weekday Headers Row */}
           {/* Customize header border, padding, spacing */}
-          <div className="calendar-week-row border-b border-gray-200 pb-0 mb-0" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0px' }}>
+          <div className="calendar-week-row border-b border-default pb-0 mb-0" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0px' }}>
             {weekdayLabels.map((label) => (
               <div 
                 key={label} 
@@ -145,7 +145,7 @@ export function BudgetCalendar({
               >
                 {/* STYLING AREA 3: Weekday Label */}
                 {/* Customize font size, weight, color, text transform */}
-                <IonLabel className="text-xs font-semibold text-gray-600 uppercase">
+                <IonLabel className="text-xs font-semibold text-muted uppercase">
                   {label}
                 </IonLabel>
               </div>
@@ -164,7 +164,6 @@ export function BudgetCalendar({
                   <div 
                     key={`${weekIndex}-${dayIndex}`} 
                     className="calendar-day-col ion-align-self-end"
-                    style={{border: 'solid 1px red'}}
                   >
                     <CalendarDayCell
                       day={day}
@@ -201,15 +200,14 @@ function CalendarDayCell({
 }: CalendarDayCellProps) {
   const dayNumber = day.date.getDate()
   
-  // STYLING AREA 5: Day Cell State Classes
-  // Customize colors for: selected day, today, normal days, other month days
+  // STYLING AREA 5: Day Cell State Classes (theme-aware; selected uses primary, not hardcoded blue)
   const stateClasses = day.isCurrentMonth
     ? isSelected
-      ? 'bg-blue-100 border-2 border-blue-500 text-blue-600' // Selected day
+      ? 'bg-primary border-2 border-primary text-white' // Selected day – uses your theme primary
       : day.isToday
       ? 'bg-gray-300 text-green-600' // Today
-      : 'bg-primary border border-gray-300 text-gray-700 hover:bg-gray-50'  // Normal day
-    : 'bg-gray-50 border border-gray-100 text-gray-500' // Other month
+      : 'bg-primary border border-default text-primary hover:bg-surface-elevated' // Normal day
+    : 'bg-surface-elevated border border-default text-muted' // Other month
 
     return (
         <IonButton

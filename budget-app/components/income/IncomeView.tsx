@@ -17,6 +17,7 @@ interface IncomeEntry {
   notes: string | null
   period_type: 'weekly' | 'biweekly' | 'monthly'
   jobs?: { id: string; name: string; company: string | null } | null
+  accounts?: { name: string } | null
 }
 
 interface IncomeViewProps {
@@ -82,25 +83,33 @@ export function IncomeView({ initialEntries, initialView = 'month', initialDate 
 
         if (entriesError) throw entriesError
 
-        // Fetch jobs separately and join them
+        // Fetch jobs and accounts separately and join them
         let entriesWithJobs = entries || []
         if (entries && entries.length > 0) {
           const jobIds = entries
             .map((entry: any) => entry.job_id)
             .filter((id: string | null): id is string => id !== null)
+          const accountIds = entries
+            .map((entry: any) => entry.account_id)
+            .filter((id: string | null): id is string => id !== null)
+          const uniqueAccountIds = [...new Set(accountIds)]
           
-          if (jobIds.length > 0) {
-            const { data: jobs } = await supabase
-              .from('jobs')
-              .select('id, name, company')
-              .in('id', jobIds)
-            
-            const jobsMap = new Map(jobs?.map((job) => [job.id, job]) || [])
-            entriesWithJobs = entries.map((entry: any) => ({
-              ...entry,
-              jobs: entry.job_id ? jobsMap.get(entry.job_id) || null : null,
-            }))
-          }
+          const [jobsResult, accountsResult] = await Promise.all([
+            jobIds.length > 0
+              ? supabase.from('jobs').select('id, name, company').in('id', jobIds)
+              : Promise.resolve({ data: [] }),
+            uniqueAccountIds.length > 0
+              ? supabase.from('accounts').select('id, name').in('id', uniqueAccountIds)
+              : Promise.resolve({ data: [] }),
+          ])
+          
+          const jobsMap = new Map(jobsResult.data?.map((job) => [job.id, job]) || [])
+          const accountsMap = new Map(accountsResult.data?.map((a) => [a.id, a]) || [])
+          entriesWithJobs = entries.map((entry: any) => ({
+            ...entry,
+            jobs: entry.job_id ? jobsMap.get(entry.job_id) || null : null,
+            accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
+          }))
         }
 
         setIncomeEntries(entriesWithJobs)

@@ -106,6 +106,17 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
     console.error('Error fetching subcategories:', subcategoriesError)
   }
 
+  // Fetch accounts for entries with account_id
+  const allAccountIds = [
+    ...(expenseResult.data || []).map((e) => e.account_id).filter((id): id is string => !!id),
+    ...(incomeResult.data || []).map((e) => e.account_id).filter((id): id is string => !!id),
+  ]
+  const uniqueAccountIds = [...new Set(allAccountIds)]
+  const { data: accounts } = uniqueAccountIds.length > 0
+    ? await supabase.from('accounts').select('id, name').in('id', uniqueAccountIds)
+    : { data: [] }
+  const accountsMap = new Map(accounts?.map((a) => [a.id, a]) || [])
+
   // Join the data
   const expenseEntriesWithCategories = (expenseResult.data || []).map((entry) => ({
     ...entry,
@@ -113,6 +124,12 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
     subcategories: entry.subcategory_id
       ? subcategories?.find((s) => s.id === entry.subcategory_id) || null
       : null,
+    accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
+  }))
+
+  const incomeEntriesWithAccounts = incomeEntriesWithJobs.map((entry) => ({
+    ...entry,
+    accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
   }))
 
   return (
@@ -122,7 +139,7 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
           <AddIncomeButton />
         </div>
         <BudgetView 
-          initialIncomeEntries={incomeEntriesWithJobs} 
+          initialIncomeEntries={incomeEntriesWithAccounts} 
           initialExpenseEntries={expenseEntriesWithCategories}
           initialView={viewType}
           initialDate={selectedDate.toISOString().split('T')[0]}

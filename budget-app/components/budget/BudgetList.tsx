@@ -38,6 +38,7 @@ interface IncomeEntry {
   notes: string | null
   period_type: 'weekly' | 'biweekly' | 'monthly'
   jobs?: Job | null
+  accounts?: { name: string } | null
 }
 
 interface ExpenseEntry {
@@ -52,6 +53,7 @@ interface ExpenseEntry {
   period_type: 'weekly' | 'biweekly' | 'monthly'
   categories: { name: string; color: string } | null
   subcategories: { name: string } | null
+  accounts?: { name: string } | null
 }
 
 export type BudgetEntry = 
@@ -113,17 +115,18 @@ function SwipeableExpenseItem({
             <IonIcon icon={removeCircleOutline} color="danger" />
           </IonAvatar>
           <IonLabel>
-            <h2 className="font-medium text-gray-900">
+            <h2 className="font-medium text-primary">
               {entry.categories?.name || 'Uncategorized'}
               {entry.subcategories && ` - ${entry.subcategories.name}`}
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted">
               {formatDate(entry.date)}
               {entry.merchant && ` • ${entry.merchant}`}
               {entry.payment_method && ` • ${entry.payment_method}`}
+              {entry.accounts && ` • ${entry.accounts.name}`}
             </p>
             {entry.notes && (
-              <p className="mt-1 text-sm text-gray-600">{entry.notes}</p>
+              <p className="mt-1 text-sm text-muted">{entry.notes}</p>
             )}
           </IonLabel>
           <div slot="end" className="flex items-center gap-4">
@@ -131,7 +134,7 @@ function SwipeableExpenseItem({
               <p className="text-lg font-semibold text-red-600">
                 {formatCurrency(Number(entry.amount))}
               </p>
-              <p className="text-xs text-gray-500 capitalize">{entry.period_type}</p>
+              <p className="text-xs text-muted capitalize">{entry.period_type}</p>
             </div>
             <Button
               variant="ghost"
@@ -180,17 +183,20 @@ function IncomeItem({ entry }: { entry: IncomeEntry }) {
           <IonIcon icon={cashOutline} color="success" />
         </IonAvatar>
         <IonLabel>
-          <h2 className="font-medium text-gray-900">
+          <h2 className="font-medium text-primary">
             {entry.source}
             {entry.jobs && (
-              <span className="ml-2 text-sm font-normal text-gray-500">
+              <span className="ml-2 text-sm font-normal text-muted">
                 ({entry.jobs.name}{entry.jobs.company ? ` - ${entry.jobs.company}` : ''})
               </span>
             )}
           </h2>
-          <p className="text-sm text-gray-500">{formatDate(entry.date)}</p>
+          <p className="text-sm text-muted">
+            {formatDate(entry.date)}
+            {entry.accounts && ` • ${entry.accounts.name}`}
+          </p>
           {entry.notes && (
-            <p className="mt-1 text-sm text-gray-600">{entry.notes}</p>
+            <p className="mt-1 text-sm text-muted">{entry.notes}</p>
           )}
         </IonLabel>
         <div slot="end" className="flex items-center gap-4">
@@ -198,7 +204,7 @@ function IncomeItem({ entry }: { entry: IncomeEntry }) {
             <p className="text-lg font-semibold text-green-600">
               {formatCurrency(Number(entry.amount))}
             </p>
-            <p className="text-xs text-gray-500 capitalize">{entry.period_type}</p>
+            <p className="text-xs text-muted capitalize">{entry.period_type}</p>
           </div>
           <Button
             variant="ghost"
@@ -250,17 +256,17 @@ export function BudgetList({ entries, filterType, onDelete }: BudgetListProps) {
     const message = emptyMessages[filterType]
 
     return (
-      <Card>
+      <Card className="bg-surface">
         <div className="text-center py-12">
-          <p className="text-gray-500">{message.title}</p>
-          <p className="mt-2 text-sm text-gray-400">{message.subtitle}</p>
+          <p className="text-muted">{message.title}</p>
+          <p className="mt-2 text-sm text-muted">{message.subtitle}</p>
         </div>
       </Card>
     )
   }
 
   return (
-    <Card>
+    <Card className="bg-surface">
       <ClientOnly>
         <IonList lines="full" className="space-y-0">
           {sortedEntries.map((entry) => {

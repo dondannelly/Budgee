@@ -1,0 +1,4 @@
+date,amount,category,merchant,notes,period_type
+2025-01-15,45.99,Food,Grocery Store,Weekly groceries,monthly
+2025-01-16,12.50,Food,Coffee Shop,,monthly
+2025-01-17,89.00,Transportation,Gas station,,monthly

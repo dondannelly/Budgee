@@ -19,6 +19,7 @@ interface IncomeEntry {
   notes: string | null
   period_type: 'weekly' | 'biweekly' | 'monthly'
   jobs?: Job | null
+  accounts?: { name: string } | null
 }
 
 interface IncomeListProps {
@@ -59,7 +60,10 @@ export function IncomeList({ entries }: IncomeListProps) {
                       </span>
                     )}
                   </p>
-                  <p className="text-sm text-gray-500">{formatDate(entry.date)}</p>
+                  <p className="text-sm text-gray-500">
+                    {formatDate(entry.date)}
+                    {entry.accounts && ` • ${entry.accounts.name}`}
+                  </p>
                 </div>
               </div>
               {entry.notes && (

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { IonicProvider } from "@/components/IonicProvider";
+import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { setupGlobalErrorHandlers } from "@/lib/debug/error-logger";
 import "./globals.scss";
 
@@ -41,23 +42,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased touch-pan-y`}
-        style={{ 
-          touchAction: 'pan-y pinch-zoom',
+        style={{
+          touchAction: "pan-y pinch-zoom",
           margin: 0,
           padding: 0,
-          backgroundColor: '#ffffff',
-          color: '#171717',
         }}
       >
         <ErrorBoundary>
-          <IonicProvider>
-            {children}
-            {/* Mobile-First Toast Position - Single instance prevents hydration mismatch */}
-            <Toaster position="bottom-center" />
-          </IonicProvider>
+          <ThemeProvider>
+            <IonicProvider>
+              {children}
+              {/* Mobile-First Toast Position - Single instance prevents hydration mismatch */}
+              <Toaster position="bottom-center" />
+            </IonicProvider>
+          </ThemeProvider>
         </ErrorBoundary>
       </body>
     </html>

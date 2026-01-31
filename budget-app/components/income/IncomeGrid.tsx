@@ -20,6 +20,7 @@ interface IncomeEntry {
   notes: string | null
   period_type: 'weekly' | 'biweekly' | 'monthly'
   jobs?: Job | null
+  accounts?: { name: string } | null
 }
 
 interface IncomeGridProps {
@@ -103,6 +104,7 @@ export function IncomeGrid({ entries, viewType, selectedDate, weekStartDay }: In
                             )}
                             <p className="text-xs text-gray-500 mt-1">
                               {formatDate(entry.date, 'MMM d')}
+                              {entry.accounts && ` • ${entry.accounts.name}`}
                             </p>
                             {entry.notes && (
                               <p className="text-xs text-gray-600 mt-1 truncate" title={entry.notes}>

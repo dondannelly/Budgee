@@ -39,6 +39,7 @@ export function AddIncomeButton() {
             // #endregion
             setIsMenuOpen(true)
           }}
+          color="primary"
         >
           <IonIcon slot="icon-only" icon={addOutline} aria-hidden="true" />
         </IonButton>

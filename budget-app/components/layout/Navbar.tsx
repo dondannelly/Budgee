@@ -1,7 +1,9 @@
 'use client'
 
-import { IonButtons, IonContent, IonHeader, IonMenu, IonMenuButton, IonPage, IonTitle, IonToolbar, IonList, IonItem, IonLabel } from '@ionic/react';
+import { IonButtons, IonContent, IonHeader, IonMenu, IonMenuButton, IonPage, IonTitle, IonToolbar, IonList, IonItem, IonLabel } from '@ionic/react'
 import { ClientOnly } from '@/components/ClientOnly'
+import { ThemeToggle } from './ThemeToggle'
+import { useAccountModal } from '@/components/account/AccountModalContext'
 
 /**
  * Navbar component for desktop navigation
@@ -13,50 +15,41 @@ interface NavbarProps {
 }
 
 export function Navbar({ className }: NavbarProps) {
-  // Navbar implementation with Ionic menu
+  const { openAccountModal } = useAccountModal()
 
-  
   return (
     <div className={className} suppressHydrationWarning>
       <ClientOnly>
         <IonMenu contentId="main-content" suppressHydrationWarning>
-          <IonHeader >
-            <IonToolbar >
-              <IonTitle >Menu</IonTitle>
+          <IonHeader>
+            <IonToolbar>
+              <IonTitle>Menu</IonTitle>
             </IonToolbar>
           </IonHeader>
-          <IonContent className="" >
+          <IonContent>
             <IonList>
-              <IonItem button={true} detail={false} routerLink="/dashboard" >
-                <IonLabel>
-                  Dashboard
-                </IonLabel>
+              <IonItem button={true} detail={false} routerLink="/dashboard">
+                <IonLabel>Dashboard</IonLabel>
               </IonItem>
-              <IonItem button={true} detail={false} routerLink="/budget" >
-                <IonLabel>
-                  Budget
-                </IonLabel>
+              <IonItem button={true} detail={false} routerLink="/budget">
+                <IonLabel>Budget</IonLabel>
               </IonItem>
-              <IonItem button={true} detail={false} routerLink="/categories" >
-                <IonLabel>
-                  Categories
-                </IonLabel>
-              </IonItem>
-              <IonItem button={true} detail={false} routerLink="/settings" >
-                <IonLabel>
-                  Settings
-                </IonLabel>
+              <IonItem button={true} detail={false} onClick={openAccountModal}>
+                <IonLabel>Account</IonLabel>
               </IonItem>
             </IonList>
           </IonContent>
         </IonMenu>
-        <IonPage id="main-content" >
-          <IonHeader >
-            <IonToolbar >
+        <IonPage id="main-content">
+          <IonHeader>
+            <IonToolbar>
               <IonButtons slot="start">
-                <IonMenuButton ></IonMenuButton>
+                <IonMenuButton />
               </IonButtons>
-              <IonTitle >Menu</IonTitle>
+              <IonTitle>Menu</IonTitle>
+              <IonButtons slot="end">
+                <ThemeToggle />
+              </IonButtons>
             </IonToolbar>
           </IonHeader>
         </IonPage>
@@ -64,4 +57,3 @@ export function Navbar({ className }: NavbarProps) {
     </div>
   );
 }
-

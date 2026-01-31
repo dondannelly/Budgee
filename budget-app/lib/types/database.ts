@@ -67,6 +67,38 @@ export interface Database {
           updated_at?: string
         }
       }
+      accounts: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          type: 'checking' | 'saving' | 'visa' | 'mastercard' | 'cash' | 'other'
+          account_number: string | null
+          display_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          type: 'checking' | 'saving' | 'visa' | 'mastercard' | 'cash' | 'other'
+          account_number?: string | null
+          display_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          type?: 'checking' | 'saving' | 'visa' | 'mastercard' | 'cash' | 'other'
+          account_number?: string | null
+          display_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+      }
       subcategories: {
         Row: {
           id: string
@@ -105,6 +137,7 @@ export interface Database {
           source: string
           notes: string | null
           period_type: 'weekly' | 'biweekly' | 'monthly'
+          account_id: string | null
           created_at: string
           updated_at: string
         }
@@ -116,6 +149,7 @@ export interface Database {
           source: string
           notes?: string | null
           period_type?: 'weekly' | 'biweekly' | 'monthly'
+          account_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -127,6 +161,7 @@ export interface Database {
           source?: string
           notes?: string | null
           period_type?: 'weekly' | 'biweekly' | 'monthly'
+          account_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -143,6 +178,7 @@ export interface Database {
           payment_method: 'cash' | 'debit' | 'credit' | null
           notes: string | null
           period_type: 'weekly' | 'biweekly' | 'monthly'
+          account_id: string | null
           created_at: string
           updated_at: string
         }
@@ -157,6 +193,7 @@ export interface Database {
           payment_method?: 'cash' | 'debit' | 'credit' | null
           notes?: string | null
           period_type?: 'weekly' | 'biweekly' | 'monthly'
+          account_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -171,6 +208,7 @@ export interface Database {
           payment_method?: 'cash' | 'debit' | 'credit' | null
           notes?: string | null
           period_type?: 'weekly' | 'biweekly' | 'monthly'
+          account_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -241,6 +279,12 @@ export interface Database {
           p_user_id: string
         }
         Returns: void
+      }
+      get_or_create_uncategorized_category: {
+        Args: {
+          p_user_id: string
+        }
+        Returns: string
       }
     }
     Enums: {

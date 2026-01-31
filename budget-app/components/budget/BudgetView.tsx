@@ -24,6 +24,7 @@ interface IncomeEntry {
   notes: string | null
   period_type: 'weekly' | 'biweekly' | 'monthly'
   jobs?: { id: string; name: string; company: string | null } | null
+  accounts?: { name: string } | null
 }
 
 interface ExpenseEntry {
@@ -38,6 +39,7 @@ interface ExpenseEntry {
   period_type: 'weekly' | 'biweekly' | 'monthly'
   categories: { name: string; color: string } | null
   subcategories: { name: string } | null
+  accounts?: { name: string } | null
 }
 
 interface BudgetViewProps {
@@ -161,15 +163,33 @@ export function BudgetView({
           .select('id, name, category_id')
           .eq('user_id', user.id)
 
-        const expensesWithCategories = (expenseResult.data || []).map((entry) => ({
+        const expenseAccountIds = (expenseResult.data || [])
+          .map((e: any) => e.account_id)
+          .filter((id: string | null): id is string => !!id)
+        const incomeAccountIds = (incomeResult.data || [])
+          .map((e: any) => e.account_id)
+          .filter((id: string | null): id is string => !!id)
+        const allAccountIds = [...new Set([...expenseAccountIds, ...incomeAccountIds])]
+        const { data: accounts } = allAccountIds.length > 0
+          ? await supabase.from('accounts').select('id, name').in('id', allAccountIds)
+          : { data: [] }
+        const accountsMap = new Map(accounts?.map((a) => [a.id, a]) || [])
+
+        const expensesWithCategories = (expenseResult.data || []).map((entry: any) => ({
           ...entry,
           categories: categories?.find((c) => c.id === entry.category_id) || null,
           subcategories: entry.subcategory_id
             ? subcategories?.find((s) => s.id === entry.subcategory_id) || null
             : null,
+          accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
         }))
 
-        setIncomeEntries(incomeWithJobs)
+        const incomeWithAccounts = incomeWithJobs.map((entry: any) => ({
+          ...entry,
+          accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
+        }))
+
+        setIncomeEntries(incomeWithAccounts)
         setExpenseEntries(expensesWithCategories)
       } catch (error) {
         console.error('Error loading entries:', error)
@@ -374,18 +394,13 @@ export function BudgetView({
             <IonCardContent className="text-right" suppressHydrationWarning>{formatCurrency(totalExpenses)}</IonCardContent>
           </IonCard>
           <IonCard color="light" className="ion-flex-grow-1" suppressHydrationWarning>
-            <IonCardHeader 
-              
-              suppressHydrationWarning>
-              <IonCardTitle 
-              className="text-left" 
-              style={{ 
-                color: net >= 0 ? 'text-green-600' : 'text-red-600' 
-              }}
-              suppressHydrationWarning
-            >
-              Net
-            </IonCardTitle>
+            <IonCardHeader className="p-2" suppressHydrationWarning>
+              <IonCardTitle
+                className={`text-left ${net >= 0 ? 'text-green-600' : 'text-red-600'}`}
+                suppressHydrationWarning
+              >
+                Net
+              </IonCardTitle>
             </IonCardHeader>
             <IonCardContent
               className={`text-right ${net >= 0 ? 'text-green-600' : 'text-red-600'}`}
@@ -405,7 +420,7 @@ export function BudgetView({
 
       {/* Unified list */}
       {isLoading ? (
-        <div className="text-center py-12 text-gray-500">Loading...</div>
+        <div className="text-center py-12 text-muted">Loading...</div>
       ) : (
         <BudgetList 
           entries={filteredEntries} 

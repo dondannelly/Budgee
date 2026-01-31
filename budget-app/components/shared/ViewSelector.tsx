@@ -11,7 +11,7 @@ interface ViewSelectorProps {
 
 export function ViewSelector({ viewType, onViewChange }: ViewSelectorProps) {
   return (
-    <div className="flex gap-2 rounded-lg border border-gray-200 bg-white p-1">
+    <div className="flex gap-2 rounded-lg border border-default bg-surface p-1">
       <Button
         variant={viewType === 'year' ? 'primary' : 'ghost'}
         size="sm"

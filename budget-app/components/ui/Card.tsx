@@ -37,12 +37,12 @@ export const Card = React.forwardRef<HTMLIonCardElement, CardProps>(
         {(title || description) && (
           <IonCardHeader className="p-4 pb-3 lg:p-6 lg:pb-4" suppressHydrationWarning>
             {title && (
-              <IonCardTitle className="text-lg font-semibold text-gray-900 mb-1" suppressHydrationWarning>
+              <IonCardTitle className="text-lg font-semibold text-primary mb-1" suppressHydrationWarning>
                 {title}
               </IonCardTitle>
             )}
             {description && (
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-muted mt-1">
                 {description}
               </p>
             )}

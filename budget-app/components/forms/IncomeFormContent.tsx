@@ -33,6 +33,8 @@ export function IncomeFormContent({ onClose, onSuccess, entryId }: IncomeFormCon
   const [isOneTime, setIsOneTime] = useState(false)
   const [jobId, setJobId] = useState<string>('')
   const [jobs, setJobs] = useState<Job[]>([])
+  const [accounts, setAccounts] = useState<Array<{ id: string; name: string; type: string }>>([])
+  const [accountId, setAccountId] = useState('')
   const [isAddingJob, setIsAddingJob] = useState(false)
   const [newJobName, setNewJobName] = useState('')
   const [newJobCompany, setNewJobCompany] = useState('')
@@ -41,7 +43,19 @@ export function IncomeFormContent({ onClose, onSuccess, entryId }: IncomeFormCon
 
   useEffect(() => {
     loadJobs()
+    loadAccounts()
   }, [])
+
+  const loadAccounts = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data } = await supabase
+      .from('accounts')
+      .select('id, name, type')
+      .eq('user_id', user.id)
+      .order('display_order')
+    if (data) setAccounts(data)
+  }
 
   useEffect(() => {
     if (entryId) {
@@ -128,6 +142,7 @@ export function IncomeFormContent({ onClose, onSuccess, entryId }: IncomeFormCon
         period_type: periodType,
         is_one_time: isOneTime,
         job_id: jobId || null,
+        account_id: accountId || null,
       })
 
       if (error) throw error
@@ -229,6 +244,25 @@ export function IncomeFormContent({ onClose, onSuccess, entryId }: IncomeFormCon
         placeholder="e.g., Salary, Freelance"
         required
       />
+      {accounts.length > 0 && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Account (optional)
+          </label>
+          <select
+            value={accountId}
+            onChange={(e) => setAccountId(e.target.value)}
+            className="flex min-h-[48px] h-12 w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500 transition-colors"
+          >
+            <option value="">None</option>
+            {accounts.map((acc) => (
+              <option key={acc.id} value={acc.id}>
+                {acc.name} ({acc.type})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="flex items-center gap-3 min-h-[44px]">
         <input
           type="checkbox"

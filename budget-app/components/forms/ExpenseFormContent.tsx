@@ -30,12 +30,26 @@ export function ExpenseFormContent({ onClose, onSuccess, entryId }: ExpenseFormC
   const [isOneTime, setIsOneTime] = useState(false)
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
   const [subcategories, setSubcategories] = useState<Array<{ id: string; name: string; category_id: string }>>([])
+  const [accounts, setAccounts] = useState<Array<{ id: string; name: string; type: string }>>([])
+  const [accountId, setAccountId] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
 
   useEffect(() => {
     loadCategories()
+    loadAccounts()
   }, [])
+
+  const loadAccounts = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data } = await supabase
+      .from('accounts')
+      .select('id, name, type')
+      .eq('user_id', user.id)
+      .order('display_order')
+    if (data) setAccounts(data)
+  }
 
   useEffect(() => {
     if (categoryId) {
@@ -115,6 +129,7 @@ export function ExpenseFormContent({ onClose, onSuccess, entryId }: ExpenseFormC
         notes: notes || null,
         period_type: periodType,
         is_one_time: isOneTime,
+        account_id: accountId || null,
       })
 
       if (error) throw error
@@ -186,6 +201,25 @@ export function ExpenseFormContent({ onClose, onSuccess, entryId }: ExpenseFormC
         onChange={(e) => setMerchant(e.target.value)}
         placeholder="e.g., Walmart, Amazon"
       />
+      {accounts.length > 0 && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Account (optional)
+          </label>
+          <select
+            value={accountId}
+            onChange={(e) => setAccountId(e.target.value)}
+            className="flex min-h-[48px] h-12 w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500 transition-colors"
+          >
+            <option value="">None</option>
+            {accounts.map((acc) => (
+              <option key={acc.id} value={acc.id}>
+                {acc.name} ({acc.type})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Payment Method (optional)

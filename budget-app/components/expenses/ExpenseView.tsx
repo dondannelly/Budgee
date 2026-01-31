@@ -20,6 +20,7 @@ interface ExpenseEntry {
   period_type: 'weekly' | 'biweekly' | 'monthly'
   categories: { name: string; color: string } | null
   subcategories: { name: string } | null
+  accounts?: { name: string } | null
 }
 
 interface ExpenseViewProps {
@@ -97,13 +98,23 @@ export function ExpenseView({ initialEntries, initialView = 'month', initialDate
           .select('id, name, category_id')
           .eq('user_id', user.id)
 
+        const accountIds = entries
+          ?.map((e: { account_id?: string | null }) => e.account_id)
+          .filter((id: string | null | undefined): id is string => !!id) || []
+        const uniqueAccountIds = [...new Set(accountIds)]
+        const { data: accounts } = uniqueAccountIds.length > 0
+          ? await supabase.from('accounts').select('id, name').in('id', uniqueAccountIds)
+          : { data: [] }
+        const accountsMap = new Map(accounts?.map((a) => [a.id, a]) || [])
+
         // Join the data
-        const entriesWithCategories = entries?.map((entry) => ({
+        const entriesWithCategories = entries?.map((entry: { account_id?: string | null }) => ({
           ...entry,
           categories: categories?.find((c) => c.id === entry.category_id) || null,
           subcategories: entry.subcategory_id
             ? subcategories?.find((s) => s.id === entry.subcategory_id) || null
             : null,
+          accounts: entry.account_id ? accountsMap.get(entry.account_id) || null : null,
         })) || []
 
         setExpenseEntries(entriesWithCategories)

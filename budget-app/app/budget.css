@@ -14,59 +14,11 @@
 @import "@ionic/react/css/flex-utils.css";
 @import "@ionic/react/css/display.css";
 
+/* Budget page: font sizes and card overrides only. Theme (--background, --foreground) comes from globals.scss */
 :root {
-    --background: #ffffff;
-    --foreground: #171717;
-    
-      /* Font Family */
-      --ion-font-family: "Barriecito", system-ui;
-  
-      --ion-font-size-base: 14px;
-      --ion-font-size-lg: 20px;
-  
-      /* Ionic Primary Color (Blue) */
-      --ion-color-primary: #a72edf;
-      --ion-color-primary-rgb: 59, 130, 246;
-      --ion-color-primary-contrast: #ffffff;
-      --ion-color-primary-contrast-rgb: 255, 255, 255;
-      --ion-color-primary-shade: #600763;
-      --ion-color-primary-tint: #f18bff;
-  
-        /* Success Color (Green - for income) */
-    --ion-color-success: #22c55e;
-    --ion-color-success-rgb: 34, 197, 94;
-    --ion-color-success-contrast: #ffffff;
-    --ion-color-success-shade: #16a34a;
-    --ion-color-success-tint: #4ade80;
-  
-    /* Danger Color (Red - for expenses) */
-    --ion-color-danger: #ef4444;
-    --ion-color-danger-rgb: 239, 68, 68;
-    --ion-color-danger-contrast: #ffffff;
-    --ion-color-danger-shade: #dc2626;
-    --ion-color-danger-tint: #f87171;
-  
-    /* Medium/Secondary Color (Gray) */
-    --ion-color-medium: #6b7280;
-    --ion-color-medium-rgb: 107, 114, 128;
-    --ion-color-medium-contrast: #ffffff;
-    --ion-color-medium-shade: #4b5563;
-    --ion-color-medium-tint: #9ca3af;
-  
-    /* Light Color (Light Gray) */
-    --ion-color-light: #f3f4f6;
-    --ion-color-light-rgb: 243, 244, 246;
-    --ion-color-light-contrast: #000000;
-    --ion-color-light-shade: #d6d7da;
-    --ion-color-light-tint: #f5f6f7;
-  
-    /* Dark Color (Dark Gray) */
-    --ion-color-dark: #1f2937;
-    --ion-color-dark-rgb: 31, 41, 55;
-    --ion-color-dark-contrast: #ffffff;
-    --ion-color-dark-shade: #111827;
-    --ion-color-dark-tint: #374151;
-  }
+  --ion-font-size-base: 14px;
+  --ion-font-size-lg: 20px;
+}
 
 ion-card {
     padding: 0.5rem !important;

@@ -1,0 +1,135 @@
+/* Theme color reference
+ * All theme colors are controlled here. Active theme: data-theme="light" | "dark" on <html>.
+ * App tokens: --background (page), --foreground (text), --surface (cards/nav), --surface-elevated, --text-muted, --border-color.
+ * Light/dark values are set in the three blocks below. Ionic vars (--ion-tab-bar-*, etc.) are derived from these.
+ * Brand colors (--ion-color-primary, success, danger) are in the first :root block and do not switch with theme.
+ */
+
+/* Theme tokens - dark is the default; light is the backup */
+:root {
+  /* Base tokens used before JS runs (dark default) */
+  --background: #0a0a0a;
+  --foreground: #ededed;
+
+  /* Font Family */
+  --ion-font-family: "Barriecito", system-ui;
+  --ion-font-size-base: 16px;
+  --ion-space-base: 16px;
+
+  /* Ionic Primary Color (Purple) – overrides Ionic default blue #0054e9 */
+  --ion-color-primary: #a72edf;
+  --ion-color-primary-rgb: 167, 46, 223;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #600763;
+  --ion-color-primary-tint: #f18bff;
+
+  /* Success Color (Green - for income) */
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-shade: #16a34a;
+  --ion-color-success-tint: #4ade80;
+
+  /* Danger Color (Red - for expenses) */
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #dc2626;
+  --ion-color-danger-tint: #f87171;
+
+  /* Medium/Secondary Color (Gray) */
+  --ion-color-medium: #6b7280;
+  --ion-color-medium-rgb: 107, 114, 128;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-shade: #4b5563;
+  --ion-color-medium-tint: #9ca3af;
+
+  /* Light Color (Light Gray) */
+  --ion-color-light: #f3f4f6;
+  --ion-color-light-rgb: 243, 244, 246;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-shade: #d6d7da;
+  --ion-color-light-tint: #f5f6f7;
+
+  /* Dark Color (Dark Gray) */
+  --ion-color-dark: #1f2937;
+  --ion-color-dark-rgb: 31, 41, 55;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-shade: #111827;
+  --ion-color-dark-tint: #374151;
+
+  /* Ionic text (so labels, cards, content use theme text color) */
+  --ion-text-color: var(--foreground);
+  --ion-text-color-rgb: 237, 237, 237;
+
+  /* Derived tokens consumed by the app */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Theme surface and text tokens for cards, lists, borders (dark default) */
+:root {
+  --surface: #171717;
+  --surface-elevated: #262626;
+  --text-muted: #a3a3a3;
+  --border-color: #404040;
+  /* Ionic globals (list/content use these, not --background) - dark default */
+  --ion-background-color: var(--background);
+  --ion-item-background: var(--surface);
+  /* Ionic tab bar (used inside Shadow DOM) - dark default */
+  --ion-tab-bar-background: #171717;
+  --ion-tab-bar-border-color: #404040;
+  --ion-tab-bar-color: #a3a3a3;
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+}
+
+/* Explicit light theme */
+html[data-theme='light'] {
+  --background: #ffffff;
+  --foreground: #171717;
+  --surface: #ffffff;
+  --surface-elevated: #f9fafb;
+  --text-muted: #6b7280;
+  --border-color: #e5e7eb;
+  --ion-background-color: #ffffff;
+  --ion-item-background: #ffffff;
+  --ion-text-color: #171717;
+  --ion-text-color-rgb: 23, 23, 23;
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-border-color: #e5e7eb;
+  --ion-tab-bar-color: #6b7280;
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+}
+
+/* Explicit dark theme */
+html[data-theme='dark'] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --surface: #171717;
+  --surface-elevated: #262626;
+  --text-muted: #a3a3a3;
+  --border-color: #404040;
+  --ion-background-color: var(--background);
+  --ion-item-background: var(--surface);
+  --ion-text-color: #ededed;
+  --ion-text-color-rgb: 237, 237, 237;
+  --ion-tab-bar-background: #171717;
+  --ion-tab-bar-border-color: #404040;
+  --ion-tab-bar-color: #a3a3a3;
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+}
+
+/* Force primary to override Ionic core.css default blue (#0054e9) */
+html,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  --ion-color-primary: #2f2f2f;
+  --ion-color-primary-rgb: 167, 46, 223;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #600763;
+  --ion-color-primary-tint: #f18bff;
+}

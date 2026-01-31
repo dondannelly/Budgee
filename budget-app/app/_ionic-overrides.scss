@@ -1,0 +1,234 @@
+/* Or target all buttons with fill="clear" in calendar context */
+.calendar-grid-container ion-button[fill="clear"] .button-native {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+
+/* Ionic Tab Bar styling for mobile bottom navigation */
+/* Use standalone IonTabBar without IonTabs wrapper for Next.js routing */
+/* Set component vars so Shadow DOM inherits theme (--ion-tab-bar-* from theme blocks above) */
+ion-tab-bar,
+ion-tab-bar.bottom-nav-bar {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 10 !important;
+  display: flex !important;
+  background: var(--surface) !important;
+  border-top: 1px solid var(--border-color) !important;
+  height: 56px !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+  /* Ionic internal vars (used inside shadow root) */
+  --background: var(--surface);
+  --border-color: var(--border-color);
+  --color: var(--text-muted);
+  --color-selected: var(--ion-color-primary);
+}
+
+/* Ensure tab bar respects safe area on mobile */
+ion-tab-bar.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+  height: calc(56px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Style tab buttons (use theme-aware colors); set component vars for Shadow DOM */
+ion-tab-button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 4px 8px !important;
+  height: 100% !important;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+  --color: var(--text-muted);
+  --color-selected: var(--ion-color-primary);
+}
+
+ion-tab-button[selected] {
+  color: var(--ion-color-primary, #a72edf) !important;
+  --color: var(--ion-color-primary);
+}
+
+ion-tab-button ion-icon {
+  font-size: 24px !important;
+  margin-bottom: 4px !important;
+}
+
+ion-tab-button ion-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+}
+
+/* Hide on desktop */
+@media (min-width: 1024px) {
+  ion-tab-bar.lg\:hidden {
+    display: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Font preload for better performance - Barriecito font */
+@font-face {
+  font-family: 'Barriecito';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/barriecito/v3/WWXljewp9Kq49k8B3xQJfLrFfQ.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.login-card {
+  border:solid 1px var(--ion-color-primary);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+ion-item {
+  text-decoration: none;
+  color: var(--ion-color-primary);
+  border:solid 1px var(--ion-color-primary);
+}
+
+/* Dark theme overrides for hardcoded color utilities */
+html[data-theme='dark'] .text-gray-500,
+html[data-theme='dark'] .text-gray-600 { color: var(--text-muted); }
+html[data-theme='dark'] .text-gray-700,
+html[data-theme='dark'] .text-gray-900 { color: var(--foreground); }
+html[data-theme='dark'] .text-gray-400 { color: var(--text-muted); }
+html[data-theme='dark'] .bg-gray-50 { background-color: var(--surface-elevated); }
+html[data-theme='dark'] .bg-gray-100 { background-color: var(--surface-elevated); }
+html[data-theme='dark'] .bg-white { background-color: var(--surface); }
+html[data-theme='dark'] .border-gray-200,
+html[data-theme='dark'] .border-gray-300,
+html[data-theme='dark'] .border-gray-100 { border-color: var(--border-color); }
+html[data-theme='dark'] .hover\:bg-gray-50:hover,
+html[data-theme='dark'] .hover\:bg-gray-100:hover { background-color: var(--surface-elevated); }
+html[data-theme='dark'] .hover\:text-gray-900:hover { color: var(--foreground); }
+/* Cards and lists in dark mode */
+html[data-theme='dark'] ion-card { --background: var(--surface); }
+html[data-theme='dark'] ion-card[color="light"] { --background: var(--surface-elevated); }
+html[data-theme='dark'] ion-list { --background: var(--surface); }
+html[data-theme='dark'] ion-item { --background: var(--surface); --color: var(--foreground); }
+
+/* Navigation: toolbar, header, content, and menu drawer (navbar + sidebar) - theme-aware */
+ion-toolbar { --background: var(--surface); --color: var(--foreground); }
+ion-header { --background: var(--surface); }
+ion-title { --color: var(--foreground); }
+ion-content { --background: var(--background); --color: var(--foreground); }
+ion-menu { --background: var(--surface); --color: var(--foreground); }
+
+/* Ensure Ionic containers pass theme text color (dark mode visibility) */
+ion-content {
+  --color: var(--foreground);
+}
+ion-item {
+  --color: var(--foreground);
+}
+ion-card,
+ion-card-content,
+ion-list {
+  --color: var(--foreground);
+  color: var(--foreground);
+}
+ion-list-header,
+ion-list-header ion-label {
+  --color: var(--foreground);
+  color: var(--foreground);
+}
+/* Labels inherit from parent; ensure default label color is foreground */
+ion-label:not([color]) {
+  --color: var(--foreground);
+}
+
+/* Calendar and chip-like surfaces */
+// html[data-theme='dark'] .bg-blue-100 { background-color: rgba(59, 130, 246, 0.25); }
+// html[data-theme='dark'] .bg-gray-300 { background-color: var(--surface-elevated); }
+// html[data-theme='dark'] .text-red-600 { color: #93c5fd; }
+// html[data-theme='dark'] .border-blue-500 { border-color: #60a5fa; }
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Prevent FOUC - ensure body is styled immediately */
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Mobile-First Optimizations [UPDATED - Mobile-First - 2025-01-22] */
+* {
+  /* Optimize touch scrolling and gestures */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Allow vertical scrolling and pinch zoom */
+html {
+  touch-action: pan-y pinch-zoom;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Safe area support for notches and home indicators */
+@supports (padding: max(0px)) {
+  .safe-area-inset-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+
+  .safe-area-inset-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+
+  .safe-area-inset-left {
+    padding-left: max(env(safe-area-inset-left), 0px);
+  }
+
+  .safe-area-inset-right {
+    padding-right: max(env(safe-area-inset-right), 0px);
+  }
+}
+
+/* Prevent text size adjustment on iOS */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Optimize animations for mobile performance */
+@media (prefers-reduced-motion: no-preference) {
+  * {
+    will-change: auto;
+  }
+}
+
+/* Toast positioning - Mobile: bottom-center, Desktop: top-right */
+/* react-hot-toast creates a div with class 'react-hot-toast' */
+.react-hot-toast {
+  position: fixed;
+  z-index: 9999;
+}
+
+@media (min-width: 1024px) {
+  .react-hot-toast {
+    top: 1rem !important;
+    bottom: auto !important;
+    right: 1rem !important;
+    left: auto !important;
+    transform: none !important;
+  }
+}

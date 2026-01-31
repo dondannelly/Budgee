@@ -21,6 +21,7 @@ interface ExpenseEntry {
   period_type: 'weekly' | 'biweekly' | 'monthly'
   categories: { name: string; color: string } | null
   subcategories: { name: string } | null
+  accounts?: { name: string } | null
 }
 
 interface ExpenseListProps {
@@ -94,6 +95,7 @@ function SwipeableExpenseItem({ entry, onDelete }: { entry: ExpenseEntry; onDele
                   {formatDate(entry.date)}
                   {entry.merchant && ` • ${entry.merchant}`}
                   {entry.payment_method && ` • ${entry.payment_method}`}
+                  {entry.accounts && ` • ${entry.accounts.name}`}
                 </p>
               </div>
             </div>

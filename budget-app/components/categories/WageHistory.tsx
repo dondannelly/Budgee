@@ -2,9 +2,19 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Card } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { useIonAlert } from '@ionic/react'
+import {
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonItem,
+  IonLabel,
+  IonInput,
+  IonButton,
+  IonChip,
+} from '@ionic/react'
+import { addOutline, createOutline, trashOutline } from 'ionicons/icons'
 import { formatCurrency } from '@/lib/utils/currency'
 import { formatDate } from '@/lib/utils/date'
 import toast from 'react-hot-toast'
@@ -26,19 +36,14 @@ interface WageHistoryProps {
   onUpdate?: () => void
 }
 
-/**
- * Wage history component for tracking raises over time
- * [UPDATED - Enhanced Categories & Jobs - 2025-01-22]
- * Mobile-first design with timeline view
- */
 export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProps) {
   const [entries, setEntries] = useState<WageHistoryEntry[]>(initialEntries)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [presentAlert] = useIonAlert()
   const supabase = createClient()
 
-  // Form state
   const [wageAmount, setWageAmount] = useState('')
   const [effectiveDate, setEffectiveDate] = useState('')
   const [endDate, setEndDate] = useState('')
@@ -64,68 +69,54 @@ export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProp
     setNotes(entry.notes || '')
   }
 
-  const validateDates = (effective: string, end: string | null, existingEntries: WageHistoryEntry[]): string | null => {
-    if (!effective) {
-      return 'Effective date is required'
-    }
-
+  const validateDates = (
+    effective: string,
+    end: string | null,
+    existingEntries: WageHistoryEntry[]
+  ): string | null => {
+    if (!effective) return 'Effective date is required'
     const effectiveDateObj = new Date(effective)
     const endDateObj = end ? new Date(end) : null
-
-    if (endDateObj && endDateObj <= effectiveDateObj) {
-      return 'End date must be after effective date'
-    }
-
-    // Check for overlapping dates with existing entries (excluding current entry if editing)
-    const otherEntries = existingEntries.filter(e => e.id !== editingId)
+    if (endDateObj && endDateObj <= effectiveDateObj) return 'End date must be after effective date'
+    const otherEntries = existingEntries.filter((e) => e.id !== editingId)
     for (const entry of otherEntries) {
       const entryStart = new Date(entry.effective_date)
       const entryEnd = entry.end_date ? new Date(entry.end_date) : new Date('9999-12-31')
-
       if (effectiveDateObj < entryEnd && (!endDateObj || endDateObj > entryStart)) {
         return 'This date range overlaps with an existing wage entry'
       }
     }
-
     return null
   }
 
   const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-
     try {
       const validationError = validateDates(effectiveDate, endDate || null, entries)
       if (validationError) {
         toast.error(validationError)
         return
       }
-
-      // When adding a new entry, if there's a current wage (end_date is null), we need to set its end_date
-      const currentWage = entries.find(e => e.end_date === null)
+      const currentWage = entries.find((e) => e.end_date === null)
       if (currentWage && new Date(effectiveDate) <= new Date(currentWage.effective_date)) {
         toast.error('New wage effective date must be after the current wage effective date')
         return
       }
-
-      // Update current wage's end_date to be the day before the new effective date
-      let updatedCurrentWage = currentWage
+      let updatedCurrentWage: WageHistoryEntry | null = null
       if (currentWage) {
         const newEffectiveDate = new Date(effectiveDate)
         newEffectiveDate.setDate(newEffectiveDate.getDate() - 1)
         const previousEndDate = newEffectiveDate.toISOString().split('T')[0]
-
-        const { data: updatedWage, error: updateError } = await supabase
+        const { data: updated, error: updateError } = await supabase
           .from('job_wage_history')
           .update({ end_date: previousEndDate })
           .eq('id', currentWage.id)
           .select()
           .single()
-
         if (updateError) throw updateError
-        updatedCurrentWage = updatedWage
+        updatedCurrentWage = updated
       }
-
       const { data, error } = await supabase
         .from('job_wage_history')
         .insert({
@@ -137,20 +128,17 @@ export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProp
         })
         .select()
         .single()
-
       if (error) throw error
-
-      // Update entries: replace current wage with updated one, add new entry
-      const updatedEntries = entries
-        .filter(e => e.id !== currentWage?.id)
-        .concat(updatedCurrentWage ? [updatedCurrentWage] : [], [data])
-      
-      setEntries(updatedEntries)
+      setEntries((prev) =>
+        prev
+          .filter((e) => e.id !== currentWage?.id)
+          .concat(updatedCurrentWage ? [updatedCurrentWage] : [], [data])
+      )
       toast.success('Wage entry added successfully!')
       resetForm()
       onUpdate?.()
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to add wage entry')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to add wage entry')
     } finally {
       setIsLoading(false)
     }
@@ -158,14 +146,12 @@ export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProp
 
   const handleUpdateEntry = async (entryId: string) => {
     setIsLoading(true)
-
     try {
       const validationError = validateDates(effectiveDate, endDate || null, entries)
       if (validationError) {
         toast.error(validationError)
         return
       }
-
       const { data, error } = await supabase
         .from('job_wage_history')
         .update({
@@ -177,42 +163,43 @@ export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProp
         .eq('id', entryId)
         .select()
         .single()
-
       if (error) throw error
-
-      setEntries(entries.map(e => e.id === entryId ? data : e))
+      setEntries((prev) => prev.map((e) => (e.id === entryId ? data : e)))
       toast.success('Wage entry updated successfully!')
       resetForm()
       onUpdate?.()
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to update wage entry')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update wage entry')
     } finally {
       setIsLoading(false)
     }
   }
 
-  const handleDeleteEntry = async (entryId: string) => {
-    if (!confirm('Are you sure you want to delete this wage entry?')) {
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      const { error } = await supabase
-        .from('job_wage_history')
-        .delete()
-        .eq('id', entryId)
-
-      if (error) throw error
-
-      setEntries(entries.filter(e => e.id !== entryId))
-      toast.success('Wage entry deleted successfully!')
-      onUpdate?.()
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to delete wage entry')
-    } finally {
-      setIsLoading(false)
-    }
+  const handleDeleteEntry = (entryId: string) => {
+    presentAlert({
+      header: 'Delete wage entry?',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            setIsLoading(true)
+            try {
+              const { error } = await supabase.from('job_wage_history').delete().eq('id', entryId)
+              if (error) throw error
+              setEntries((prev) => prev.filter((e) => e.id !== entryId))
+              toast.success('Wage entry deleted successfully!')
+              onUpdate?.()
+            } catch (err: unknown) {
+              toast.error(err instanceof Error ? err.message : 'Failed to delete wage entry')
+            } finally {
+              setIsLoading(false)
+            }
+          },
+        },
+      ],
+    })
   }
 
   const handleStartEdit = (entry: WageHistoryEntry) => {
@@ -221,228 +208,205 @@ export function WageHistory({ jobId, initialEntries, onUpdate }: WageHistoryProp
     setIsAdding(false)
   }
 
-  // Sort entries by effective_date (most recent first)
-  const sortedEntries = [...entries].sort((a, b) => {
-    return new Date(b.effective_date).getTime() - new Date(a.effective_date).getTime()
-  })
-
-  const currentWage = entries.find(e => e.end_date === null)
+  const sortedEntries = [...entries].sort(
+    (a, b) => new Date(b.effective_date).getTime() - new Date(a.effective_date).getTime()
+  )
+  const currentWage = entries.find((e) => e.end_date === null)
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900">Wage History</h3>
-          <p className="text-sm text-gray-500 mt-1">
-            Track raises and wage changes over time
-          </p>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            resetForm()
-            setIsAdding(true)
-          }}
-        >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold">Wage History</h3>
+        <IonButton size="small" onClick={() => { resetForm(); setIsAdding(true) }}>
+          <IonIcon icon={addOutline} slot="start" />
           Add Wage Entry
-        </Button>
+        </IonButton>
       </div>
 
       {currentWage && (
-        <Card className="p-4 bg-green-50 border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-800">Current Wage</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">
-                {formatCurrency(currentWage.wage_amount)}
-              </p>
-              <p className="text-sm text-green-700 mt-1">
-                Effective: {formatDate(currentWage.effective_date)}
-              </p>
+        <IonCard className="ion-no-margin border-l-4 border-l-[var(--ion-color-success)]">
+          <IonCardContent className="ion-padding">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium text-[var(--ion-color-success-shade)]">Current Wage</p>
+                <p className="text-xl font-bold">{formatCurrency(currentWage.wage_amount)}</p>
+                <p className="text-sm text-[var(--ion-color-success)]">
+                  Effective: {formatDate(currentWage.effective_date)}
+                </p>
+              </div>
+              <IonButton fill="outline" size="small" onClick={() => handleStartEdit(currentWage)}>
+                <IonIcon icon={createOutline} slot="start" />
+                Edit
+              </IonButton>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleStartEdit(currentWage)}
-            >
-              Edit
-            </Button>
-          </div>
-        </Card>
+          </IonCardContent>
+        </IonCard>
       )}
 
       {isAdding && (
-        <Card className="p-4">
-          <h4 className="text-md font-semibold text-gray-900 mb-4">Add New Wage Entry</h4>
-          <form onSubmit={handleAddEntry} className="space-y-4">
-            <Input
-              label="Wage Amount"
-              type="number"
-              step="0.01"
-              min="0"
-              value={wageAmount}
-              onChange={(e) => setWageAmount(e.target.value)}
-              placeholder="e.g., 5000.00"
-              required
-            />
-            <Input
-              label="Effective Date"
-              type="date"
-              value={effectiveDate}
-              onChange={(e) => setEffectiveDate(e.target.value)}
-              required
-            />
-            <Input
-              label="End Date (optional - leave blank for current wage)"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
-            <Input
-              label="Notes (optional)"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g., Annual raise, Promotion"
-            />
-            <div className="flex gap-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={resetForm}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="flex-1" isLoading={isLoading}>
-                Add Entry
-              </Button>
-            </div>
-          </form>
-        </Card>
+        <IonCard>
+          <IonCardHeader>
+            <IonCardTitle>Add Wage Entry</IonCardTitle>
+          </IonCardHeader>
+          <IonCardContent>
+            <form onSubmit={handleAddEntry} className="space-y-2">
+              <IonItem>
+                <IonLabel position="stacked">Wage Amount</IonLabel>
+                <IonInput
+                  type="number"
+                  inputMode="decimal"
+                  value={wageAmount}
+                  onIonInput={(e) => setWageAmount(e.detail.value ?? '')}
+                  placeholder="e.g., 5000.00"
+                  required
+                />
+              </IonItem>
+              <IonItem>
+                <IonLabel position="stacked">Effective Date</IonLabel>
+                <IonInput
+                  type="date"
+                  value={effectiveDate}
+                  onIonInput={(e) => setEffectiveDate(e.detail.value ?? '')}
+                  required
+                />
+              </IonItem>
+              <IonItem>
+                <IonLabel position="stacked">End Date (optional)</IonLabel>
+                <IonInput
+                  type="date"
+                  value={endDate}
+                  onIonInput={(e) => setEndDate(e.detail.value ?? '')}
+                />
+              </IonItem>
+              <IonItem>
+                <IonLabel position="stacked">Notes (optional)</IonLabel>
+                <IonInput
+                  value={notes}
+                  onIonInput={(e) => setNotes(e.detail.value ?? '')}
+                  placeholder="e.g., Annual raise"
+                />
+              </IonItem>
+              <div className="flex gap-2 pt-2">
+                <IonButton type="button" fill="outline" expand="block" onClick={resetForm}>
+                  Cancel
+                </IonButton>
+                <IonButton type="submit" expand="block" disabled={isLoading}>
+                  Add Entry
+                </IonButton>
+              </div>
+            </form>
+          </IonCardContent>
+        </IonCard>
       )}
 
       {sortedEntries.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-medium text-gray-700">History</h4>
-          {sortedEntries.map((entry, index) => {
+          <h4 className="text-sm font-medium">History</h4>
+          {sortedEntries.map((entry) => {
             const isCurrent = entry.end_date === null
             const isEditing = editingId === entry.id
-
             return (
-              <Card key={entry.id} className={`p-4 ${isCurrent ? 'border-green-300 bg-green-50' : ''}`}>
-                {isEditing ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      handleUpdateEntry(entry.id)
-                    }}
-                    className="space-y-4"
-                  >
-                    <Input
-                      label="Wage Amount"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={wageAmount}
-                      onChange={(e) => setWageAmount(e.target.value)}
-                      required
-                    />
-                    <Input
-                      label="Effective Date"
-                      type="date"
-                      value={effectiveDate}
-                      onChange={(e) => setEffectiveDate(e.target.value)}
-                      required
-                    />
-                    <Input
-                      label="End Date (optional)"
-                      type="date"
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                    />
-                    <Input
-                      label="Notes (optional)"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
-                    <div className="flex gap-3 pt-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="flex-1"
-                        onClick={resetForm}
-                      >
-                        Cancel
-                      </Button>
-                      <Button type="submit" className="flex-1" isLoading={isLoading}>
-                        Update
-                      </Button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold text-gray-900">
-                          {formatCurrency(entry.wage_amount)}
-                        </p>
-                        {isCurrent && (
-                          <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
-                            Current
-                          </span>
-                        )}
+              <IonCard key={entry.id} className={isCurrent ? 'ion-no-margin border-l-4 border-l-[var(--ion-color-success)]' : 'ion-no-margin'}>
+                <IonCardContent className="ion-padding">
+                  {isEditing ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        handleUpdateEntry(entry.id)
+                      }}
+                      className="space-y-2"
+                    >
+                      <IonItem>
+                        <IonLabel position="stacked">Wage Amount</IonLabel>
+                        <IonInput
+                          type="number"
+                          inputMode="decimal"
+                          value={wageAmount}
+                          onIonInput={(e) => setWageAmount(e.detail.value ?? '')}
+                          required
+                        />
+                      </IonItem>
+                      <IonItem>
+                        <IonLabel position="stacked">Effective Date</IonLabel>
+                        <IonInput
+                          type="date"
+                          value={effectiveDate}
+                          onIonInput={(e) => setEffectiveDate(e.detail.value ?? '')}
+                          required
+                        />
+                      </IonItem>
+                      <IonItem>
+                        <IonLabel position="stacked">End Date (optional)</IonLabel>
+                        <IonInput
+                          type="date"
+                          value={endDate}
+                          onIonInput={(e) => setEndDate(e.detail.value ?? '')}
+                        />
+                      </IonItem>
+                      <IonItem>
+                        <IonLabel position="stacked">Notes</IonLabel>
+                        <IonInput
+                          value={notes}
+                          onIonInput={(e) => setNotes(e.detail.value ?? '')}
+                        />
+                      </IonItem>
+                      <div className="flex gap-2 pt-2">
+                        <IonButton type="button" fill="outline" expand="block" onClick={resetForm}>
+                          Cancel
+                        </IonButton>
+                        <IonButton type="submit" expand="block" disabled={isLoading}>
+                          Update
+                        </IonButton>
                       </div>
-                      <div className="mt-2 space-y-1">
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Effective:</span> {formatDate(entry.effective_date)}
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-lg font-semibold">{formatCurrency(entry.wage_amount)}</p>
+                          {isCurrent && (
+                            <IonChip color="success">Current</IonChip>
+                          )}
+                        </div>
+                        <p className="text-sm text-[var(--ion-color-medium)]">
+                          Effective: {formatDate(entry.effective_date)}
                         </p>
                         {entry.end_date && (
-                          <p className="text-sm text-gray-600">
-                            <span className="font-medium">Ended:</span> {formatDate(entry.end_date)}
+                          <p className="text-sm text-[var(--ion-color-medium)]">
+                            Ended: {formatDate(entry.end_date)}
                           </p>
                         )}
                         {entry.notes && (
-                          <p className="text-sm text-gray-600">
-                            <span className="font-medium">Notes:</span> {entry.notes}
-                          </p>
+                          <p className="text-sm text-[var(--ion-color-medium)]">Notes: {entry.notes}</p>
                         )}
                       </div>
+                      <div className="flex gap-1">
+                        <IonButton fill="clear" size="small" onClick={() => handleStartEdit(entry)}>
+                          <IonIcon icon={createOutline} />
+                        </IonButton>
+                        <IonButton fill="clear" size="small" color="danger" onClick={() => handleDeleteEntry(entry.id)}>
+                          <IonIcon icon={trashOutline} />
+                        </IonButton>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleStartEdit(entry)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => handleDeleteEntry(entry.id)}
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </Card>
+                  )}
+                </IonCardContent>
+              </IonCard>
             )
           })}
         </div>
       )}
 
       {sortedEntries.length === 0 && !isAdding && (
-        <Card>
-          <div className="text-center py-8">
-            <p className="text-gray-500">No wage history yet.</p>
-            <p className="mt-2 text-sm text-gray-400">
+        <IonCard>
+          <IonCardContent className="ion-text-center ion-padding">
+            <p className="text-[var(--ion-color-medium)]">No wage history yet.</p>
+            <p className="mt-2 text-sm text-[var(--ion-color-medium-shade)]">
               Add your first wage entry to track raises over time.
             </p>
-          </div>
-        </Card>
+          </IonCardContent>
+        </IonCard>
       )}
     </div>
   )
 }
-
